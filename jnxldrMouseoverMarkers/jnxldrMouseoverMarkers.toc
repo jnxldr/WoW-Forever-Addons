@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: jnxldrMouseoverMarkers
+## Notes: F1-F6 target markers on the unit under the mouse, else your target; press again to remove. /mmarkers
+## Author: jnxldr
+## Version: 1.2.0
+
+jnxldrMouseoverMarkers.lua

@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: jnxldrNoCityNames
+## Notes: Hides friendly player names (incl. EllesmereUI nameplates) while resting (cities, inns) or in chosen areas (Deeprun Tram); shows them everywhere else. /nocitynames
+## Author: jnxldr
+## Version: 2.1.0
+## SavedVariables: jnxldrNoCityNamesDB
+
+jnxldrNoCityNames.lua

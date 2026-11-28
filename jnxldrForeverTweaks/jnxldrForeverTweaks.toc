@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: jnxldrForeverTweaks
+## Notes: Reapplies your preferred graphics and screenshot CVars at login and after graphics settings change. /ftweaks
+## Author: jnxldr
+## Version: 1.1.0
+
+jnxldrForeverTweaks.lua

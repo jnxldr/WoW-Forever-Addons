@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: jnxldrQuietFishing
+## Notes: With a fishing pole in the main hand: Space casts Fishing and reels in the bobber, Shift+Space jumps, music, ambience and speech off and effects up. All undone when the pole comes off. /qfish
+## Author: jnxldr
+## Version: 1.1.0
+## SavedVariables: jnxldrQuietFishingDB
+
+jnxldrQuietFishing.lua

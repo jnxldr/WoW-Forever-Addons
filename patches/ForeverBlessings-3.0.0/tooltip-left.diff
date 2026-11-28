@@ -1,0 +1,14 @@
+--- a/UI.lua
++++ b/UI.lua
+@@ -902,7 +902,10 @@
+ 		s:SetScript("OnEnter", function(self)
+ 			local r = FB.rows[FB.me]
+ 			self:SetBackdropBorderColor(unpack(C.gold))
+-			GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
++			-- local patch: tooltip left of the slot, top edges aligned (was ANCHOR_BOTTOM)
++			GameTooltip:SetOwner(self, "ANCHOR_NONE")
++			GameTooltip:ClearAllPoints()
++			GameTooltip:SetPoint("TOPRIGHT", self, "TOPLEFT", -4, 0)
+ 			if i == 0 then
+ 				GameTooltip:AddLine(L.AURA)
+ 				GameTooltip:AddLine(r and r.aura > 0 and FB:AuraInfo(r.aura) or L.NONE, 1, 1, 1)
