@@ -33,7 +33,7 @@ says what the patch changes and whether it is still needed.
 | Add-on | Patch |
 |---|---|
 | [ForeverBlessings 3.0.0](patches/ForeverBlessings-3.0.0/) | Mini bar tooltip on the left of the slot; plus a link to ContiHan's Priority Mode fix |
-| [OpenMap 0.8.14](patches/OpenMap-0.8.14/) | Ctrl-click drops an OpenMap pin again instead of the game's waypoint (upstream #524) |
+| [OpenMap 0.8.14, 0.8.15](patches/OpenMap-0.8.14/) | Ctrl-click drops an OpenMap pin again instead of the game's waypoint (upstream #524) |
 
 To apply one, open a terminal in the add-on's installed folder and run `git apply <file>.diff` (or `patch -p1 < <file>.diff`).
 Make a copy of the file first.

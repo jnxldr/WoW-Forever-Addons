@@ -1,6 +1,7 @@
 # OpenMap 0.8.14
 
-[OpenMap](https://github.com/openmap-world/openmap) (MIT). The change applies to release v0.8.14.
+[OpenMap](https://github.com/openmap-world/openmap) (MIT). The change applies to releases v0.8.14 and v0.8.15 (0.8.15
+doesn't fix the bug).
 
 ## Ctrl-click drops an OpenMap pin again (bug fix)
 
