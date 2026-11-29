@@ -2,6 +2,7 @@
 ## Title: jnxldrForeverTweaks
 ## Notes: Reapplies your preferred graphics and screenshot CVars at login and after graphics settings change. /ftweaks
 ## Author: jnxldr
-## Version: 1.1.0
+## SavedVariables: jnxldrForeverTweaksDB
+## Version: 1.2.0
 
 jnxldrForeverTweaks.lua

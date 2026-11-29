@@ -16,7 +16,9 @@ login and applies them again after the in-game graphics settings overwrite them.
 | screenshotFormat | png | Lossless screenshots (default jpeg). If `/ftweaks status` says the game rejected it, use `tga` (also lossless, larger files) |
 | screenshotQuality | 10 | JPEG quality, 1-10 (default 3). Only matters if the format is jpeg |
 
-The add-on touches no CVar outside this table.
+The add-on touches no CVar outside this table. With `/ftweaks clutter off`, the three `groundEffect*` CVars are set to 0
+instead (no grass or flora); the Ground Clutter slider can't bring them back while that is on, because the add-on reapplies 0.
+If the game won't go as low as 0, `/ftweaks status` shows the value it accepted as *clamped by the game*.
 
 ## Install
 1. Close the game, or plan to `/reload` after copying.
@@ -31,6 +33,9 @@ The add-on touches no CVar outside this table.
 | `/ftweaks` | Applies all values again (and turns auto-reapply back on after a reset) |
 | `/ftweaks status` | Each CVar: requested / current / default, flagged *ok*, *clamped by the game*, *changed since last apply* or *does not exist* |
 | `/ftweaks reset` | Sets each CVar in the table back to the game default and turns auto-reapply off until `/ftweaks` or the next login |
+| `/ftweaks clutter off` | Ground clutter to zero: `groundEffectDensity`, `groundEffectDist` and `groundEffectFade` become 0 instead of the table values. Saved for the account, so it stays off after logout |
+| `/ftweaks clutter on` | Back to the table values for those three |
+| `/ftweaks clutter` | Shows whether ground clutter is off |
 
 During combat, changes are queued until combat ends.
 

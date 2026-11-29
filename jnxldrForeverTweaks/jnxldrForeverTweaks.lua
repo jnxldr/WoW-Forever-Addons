@@ -12,6 +12,13 @@ local TWEAKS = {
     screenshotQuality           = 10,  -- JPEG quality 1-10 (default 3); only used if the format falls back to jpeg
 }
 
+-- Used instead of the values above while ground clutter is off (/ftweaks clutter off; saved per account).
+local CLUTTER_OFF = {
+    groundEffectDensity = 0,
+    groundEffectDist    = 0,
+    groundEffectFade    = 0,
+}
+
 -- Prefer C_CVar; fall back to the old globals if a client lacks it.
 local C = C_CVar or {}
 local SetCV, GetCV, DefaultCV = C.SetCVar or SetCVar, C.GetCVar or GetCVar, C.GetCVarDefault or GetCVarDefault
@@ -23,6 +30,14 @@ local queued         -- action waiting for combat to end
 local timerPending = false
 local watched = {}
 for name in pairs(TWEAKS) do watched[name:lower()] = true end
+
+local function clutterOff() return jnxldrForeverTweaksDB and jnxldrForeverTweaksDB.clutterOff end
+
+-- The value we want for a CVar right now.
+local function wanted(name)
+    if clutterOff() and CLUTTER_OFF[name] ~= nil then return CLUTTER_OFF[name] end
+    return TWEAKS[name]
+end
 
 local function say(msg) print("|cff66ccffjnxldrForeverTweaks|r: " .. msg) end
 
@@ -47,7 +62,8 @@ end
 local function apply()
     local total, ok, clamped, missing = 0, 0, 0, 0
     applying = true
-    for name, want in pairs(TWEAKS) do
+    for name in pairs(TWEAKS) do
+        local want = wanted(name)
         total = total + 1
         if safe(GetCV, name) == nil then
             missing = missing + 1
@@ -85,7 +101,7 @@ local function status()
     table.sort(names, function(a, b) return a:lower() < b:lower() end)
     say("requested / current / default")
     for _, name in ipairs(names) do
-        local want, now, def = TWEAKS[name], safe(GetCV, name), safe(DefaultCV, name)
+        local want, now, def = wanted(name), safe(GetCV, name), safe(DefaultCV, name)
         local flag
         if now == nil then flag = "|cffff5555does not exist|r"
         elseif same(now, want) then flag = "|cff55ff55ok|r"
@@ -93,6 +109,7 @@ local function status()
         else flag = "|cffffaa00changed since last apply|r" end
         print(("  %s: %s / %s / %s  %s"):format(name, tostring(want), now or "-", def or "-", flag))
     end
+    print("  Ground clutter: " .. (clutterOff() and "off (/ftweaks clutter on for your values)" or "your values (/ftweaks clutter off for none)"))
     if not enabled then print("  Auto-reapply is off (after /ftweaks reset).") end
 end
 
@@ -154,5 +171,15 @@ SlashCmdList.FOREVERTWEAKS = function(msg)
     if cmd == "" then run("apply")
     elseif cmd == "status" then status()
     elseif cmd == "reset" then run("reset")
-    else say("usage: /ftweaks [status | reset]") end
+    elseif cmd == "clutter" then
+        local arg = (msg or ""):lower():match("^%s*%S+%s+(%S+)")
+        if arg == "off" or arg == "0" or arg == "on" then
+            jnxldrForeverTweaksDB = jnxldrForeverTweaksDB or {}
+            jnxldrForeverTweaksDB.clutterOff = (arg ~= "on")
+            say("ground clutter " .. (clutterOff() and "off" or "back to your values") .. ".")
+            run("apply")
+        else
+            say("ground clutter is " .. (clutterOff() and "off" or "on (your values)") .. ". Usage: /ftweaks clutter off | on")
+        end
+    else say("usage: /ftweaks [status | reset | clutter off | clutter on]") end
 end
