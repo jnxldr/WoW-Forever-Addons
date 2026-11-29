@@ -1,0 +1,20 @@
+diff --git a/Map/WorldMap.lua b/Map/WorldMap.lua
+index 4447055..99ead3e 100644
+--- a/Map/WorldMap.lua
++++ b/Map/WorldMap.lua
+@@ -1637,7 +1637,14 @@ local function Setup()
+ 	-- map calls its handlers one after another in one call, so OpenMap's run first left the menu Blizzard's then makes
+ 	-- running as OpenMap's: Report AFK blocked, #472. Tried in test9 while OpenMap's Escape-list entries tainted the map
+ 	-- anyway (taken off since); a Ctrl-click is OpenMap's pin still unless a handler of Blizzard's takes it first)
+-	if not mod.Skipped("Click") then map:AddCanvasClickHandler(OnCanvasClick, -1) end
++	if not mod.Skipped("Click") then
++		map:AddCanvasClickHandler(OnCanvasClick, -1)
++		map:AddCanvasClickHandler(function(_, button)   -- local patch: ahead of Blizzard's waypoint (90), #524
++			if mod.instanceWorldHidden or not Dropping(button) then return false end
++			DropAtCursor()
++			return true
++		end, 100)
++	end
+ 	if map.AddGlobalPinMouseActionHandler and MapCanvasMixin and MapCanvasMixin.MouseAction and not mod.Skipped("Handlers") then
+ 		map:AddGlobalPinMouseActionHandler(OnBlizzardPinAction, 1000)
+ 	end
