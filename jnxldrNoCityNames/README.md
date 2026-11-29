@@ -16,6 +16,16 @@ It switches two settings together, to 0 there and 1 elsewhere:
 | `UnitNameFriendlyPlayerName` | The game's own name above the head (Options > Interface > Names > Friendly Players) |
 | `nameplateShowFriendlyPlayers` | Friendly player nameplates. With EllesmereUI's *Show EUI Friendly Player Nameplates* on, these are EllesmereUI's styled names (class colour, font, guild). Older clients call it `nameplateShowFriends`; whichever exists is used |
 
+Friendly player **minions** (pets, totems, guardians) are hidden in the same places. Outside, the add-on doesn't force them on: it
+puts back the values they had before it hid them (kept in `jnxldrNoCityNamesDB`, so a logout in a city doesn't lose them).
+`/nocitynames minions off` leaves minion names alone.
+| CVar | What it shows |
+|---|---|
+| `UnitNameFriendlyMinionName` | The game's own minion name above the head (Options > Interface > Names > Friendly Players > Minions) |
+| `nameplateShowFriendlyPlayerMinions` | Minion nameplates. Other clients call it `nameplateShowFriendlyMinions`; whichever exists is used |
+
+A minion setting you change in the game options while you're in a city is replaced by the remembered value when you leave.
+
 It checks on login, on every zone and sub-zone change, and when your resting state changes. Nameplate settings can't be changed
 in combat, so a switch that comes up then waits until combat ends. It is silent unless the game refuses a change.
 
@@ -40,6 +50,7 @@ an area added for "names on" would now hide them.
 | `/nocitynames add` | Adds the area you're in to the extra areas (names hidden there) |
 | `/nocitynames remove` | Removes the area you're in from your list |
 | `/nocitynames list` | Lists the extra areas |
+| `/nocitynames minions off` | Leaves minion names alone (puts back their remembered values first); `on` switches them again (default) |
 | `/nocitynames off` | Shows names and stops switching until `/nocitynames on` or the next login |
 | `/nocitynames on` | Resumes switching |
 
@@ -51,6 +62,8 @@ game options once.
   jnxldrNoCityNames' first check, so jnxldrNoCityNames has the last word.
 - EllesmereUI leaves friendly nameplate visibility to the player, except in follower dungeons, where it hides them and puts back
   what was there on exit. jnxldrNoCityNames doesn't touch either setting there.
+- EllesmereUI's *Show Friendly Pet Nameplates* toggle writes the minion settings only when you click it. Click it outside a city:
+  clicked in a city, jnxldrNoCityNames puts the old values back when you leave.
 
 ## License
 MIT.

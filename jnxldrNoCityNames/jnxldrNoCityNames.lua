@@ -5,6 +5,13 @@
 --                                   (older clients call it nameplateShowFriends; whichever exists is used)
 local CVARS = { "UnitNameFriendlyPlayerName", "nameplateShowFriendlyPlayers", "nameplateShowFriends" }
 
+-- Friendly player minions (pets, totems, guardians): hidden in the same places, but outside the add-on puts back
+-- whatever they were before (kept in jnxldrNoCityNamesDB.minionsSaved, so it survives a logout in a city).
+--   UnitNameFriendlyMinionName          the game's own minion name above the head
+--   nameplateShowFriendlyPlayerMinions  minion nameplates (nameplateShowFriendlyMinions on other clients)
+-- /nocitynames minions off leaves them alone.
+local MINION_CVARS = { "UnitNameFriendlyMinionName", "nameplateShowFriendlyPlayerMinions", "nameplateShowFriendlyMinions" }
+
 -- Built-in extra areas (names hidden), by instance map ID (GetInstanceInfo's 8th value). Yours go to jnxldrNoCityNamesDB.
 local BUILTIN_INSTANCES = {
     [369] = "Deeprun Tram",
@@ -28,6 +35,8 @@ local function db()
     end
     if type(d.maps) ~= "table" then d.maps = {} end           -- uiMapID -> name
     if type(d.instances) ~= "table" then d.instances = {} end -- instance map ID -> name
+    if d.minions == nil then d.minions = true end              -- switch minion names too
+    if type(d.minionsSaved) ~= "table" then d.minionsSaved = {} end -- CVar -> value before we hid it
     return d
 end
 
@@ -68,28 +77,54 @@ end
 
 local function wanted() return reason() and "0" or "1" end
 
--- Writes value to every CVar this client has; returns true if they all hold it now.
-local function setAll(value)
-    local all = true
-    for _, name in ipairs(CVARS) do
-        if current(name) ~= nil and current(name) ~= value then
-            local ok, res = pcall(SetCV, name, value)
-            if ok and res ~= false and current(name) == value then
-                refused[name] = nil
-            else
-                if not refused[name] then say(("the game refused %s = %s. /nocitynames status"):format(name, value)) end
-                refused[name] = true
-                all = false
-            end
-        end
+-- Writes value to one CVar if this client has it; returns false if the game refused.
+local function setOne(name, value)
+    if current(name) == nil or current(name) == value then return true end
+    local ok, res = pcall(SetCV, name, value)
+    if ok and res ~= false and current(name) == value then
+        refused[name] = nil
+        return true
     end
-    return all
+    if not refused[name] then say(("the game refused %s = %s. /nocitynames status"):format(name, value)) end
+    refused[name] = true
+    return false
+end
+
+-- Minions: hide (remembering the old values) or put the remembered values back.
+local function hideMinions()
+    local saved = db().minionsSaved
+    for _, name in ipairs(MINION_CVARS) do
+        local v = current(name)
+        if v ~= nil and v ~= "0" and saved[name] == nil then saved[name] = v end
+        setOne(name, "0")
+    end
+end
+
+local function restoreMinions()
+    local saved = db().minionsSaved
+    for name, v in pairs(saved) do
+        if setOne(name, v) or current(name) == nil then saved[name] = nil end
+    end
+end
+
+-- Writes value to every player CVar this client has, and hides or restores minion names to match.
+local function setAll(value)
+    for _, name in ipairs(CVARS) do setOne(name, value) end
+    if value == "0" and db().minions then hideMinions() else restoreMinions() end
 end
 
 local function inSync(value)
     for _, name in ipairs(CVARS) do
         local v = current(name)
         if v ~= nil and v ~= value then return false end
+    end
+    if value == "0" and db().minions then
+        for _, name in ipairs(MINION_CVARS) do
+            local v = current(name)
+            if v ~= nil and v ~= "0" then return false end
+        end
+    elseif next(db().minionsSaved) then
+        return false
     end
     return true
 end
@@ -163,6 +198,20 @@ SlashCmdList.NOCITYNAMES = function(msg)
         enabled = true
         update()
         say("on: names " .. (wanted() == "0" and ("hidden (" .. reason() .. ").") or "shown."))
+    elseif cmd == "minions" then
+        local arg = (msg or ""):lower():match("^%s*%S+%s+(%S+)")
+        local d = db()
+        if arg == "on" or arg == "off" then
+            d.minions = (arg == "on")
+            if InCombatLockdown() then pending = true else
+                if not d.minions then restoreMinions() end
+                update()
+            end
+            say("minion names (pets, totems) " .. (d.minions and "switched with player names." or "left alone."))
+        else
+            say("minion names are " .. (d.minions and "switched with player names" or "left alone")
+                .. ". /nocitynames minions on | off")
+        end
     elseif cmd == "add" then addHere()
     elseif cmd == "remove" then removeHere()
     elseif cmd == "list" then list()
@@ -175,13 +224,20 @@ SlashCmdList.NOCITYNAMES = function(msg)
             enabled and "switching on" or "switching off (/nocitynames on)",
             pending and " | waiting for combat to end" or ""))
         if followerDungeon() then print("  follower dungeon/delve: left to EllesmereUI") end
-        for _, name in ipairs(CVARS) do
+        local names = {}
+        for _, name in ipairs(CVARS) do names[#names + 1] = name end
+        for _, name in ipairs(MINION_CVARS) do names[#names + 1] = name end
+        local saved = db().minionsSaved
+        for _, name in ipairs(names) do
             local v = current(name)
             if v ~= nil then
-                print(("  %s = %s%s"):format(name, v, refused[name] and "  |cffff5555last write refused|r" or ""))
+                print(("  %s = %s%s%s"):format(name, v,
+                    saved[name] and (" (was " .. saved[name] .. ")") or "",
+                    refused[name] and "  |cffff5555last write refused|r" or ""))
             end
         end
+        print("  minion names: " .. (db().minions and "switched" or "left alone (/nocitynames minions on)"))
     else
-        say("/nocitynames status | add | remove | list | on | off")
+        say("/nocitynames status | add | remove | list | minions on|off | on | off")
     end
 end
