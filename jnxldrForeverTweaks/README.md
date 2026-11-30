@@ -1,8 +1,10 @@
 # jnxldrForeverTweaks
 
-A small, dependency-free add-on for World of Warcraft: Forever. It applies a fixed set of graphics, camera and screenshot console variables (CVars) at
-login and applies them again after the in-game graphics settings overwrite them. The Ground Clutter slider resets
+A small, dependency-free add-on for World of Warcraft: Forever. It applies a set of graphics, camera and screenshot console variables (CVars) at
+login, from a named profile chosen per character, and applies them again after the in-game graphics settings overwrite them. The Ground Clutter slider resets
 `groundEffectDensity` and `groundEffectDist`, for example.
+
+Built-in values (a new profile starts with these):
 
 | CVar | Value | Effect |
 |---|---|---|
@@ -27,7 +29,7 @@ slider can't bring the grass back while this is on, because the add-on applies t
 2. Copy the whole `jnxldrForeverTweaks` folder into `<WoW install>\_forever_\Interface\AddOns\`, for example
    `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\jnxldrForeverTweaks\`. The `.toc` must end up directly inside that folder.
 3. On the character screen, open **AddOns** and check that jnxldrForeverTweaks is enabled. If it shows "out of date", see *Interface version*.
-4. Log in. The chat shows one line: `jnxldrForeverTweaks: 9/9 applied`.
+4. Log in. The chat shows one line: `jnxldrForeverTweaks: profile Default: 9/9 applied`.
 
 ## Slash commands
 | Command | What it does |
@@ -35,13 +37,32 @@ slider can't bring the grass back while this is on, because the add-on applies t
 | `/ftweaks` | Applies all values again (and turns auto-reapply back on after a reset) |
 | `/ftweaks status` | Each CVar: requested / current / default, flagged *ok*, *clamped by the game*, *changed since last apply* or *does not exist* |
 | `/ftweaks reset` | Sets each CVar in the table back to the game default and turns auto-reapply off until `/ftweaks` or the next login |
-| `/ftweaks clutter off` | Ground clutter as low as the game allows (0 where it accepts it): `groundEffectDensity`, `groundEffectDist` and `groundEffectFade` instead of the table values. Saved for the account, so it stays off after logout |
-| `/ftweaks clutter on` | Back to the table values for those three |
-| `/ftweaks clutter` | Shows whether ground clutter is off |
+| `/ftweaks clutter off` | Ground clutter as low as the game allows (0 where it accepts it): `groundEffectDensity`, `groundEffectDist` and `groundEffectFade` instead of the profile's values. Saved in the profile |
+| `/ftweaks clutter on` | Back to the profile's values for those three |
+| `/ftweaks clutter` | Shows whether ground clutter is off in this profile |
+| `/ftweaks set <cvar> <value>` | Changes one value in this character's profile and applies it, e.g. `/ftweaks set weatherDensity 2`. Only CVars in the table above |
+| `/ftweaks unset <cvar>` | Back to the built-in value in this profile |
+| `/ftweaks profile` | Lists the profiles: which one this character uses, how many own values each has, clutter off or not |
+| `/ftweaks profile use <name>` | This character uses that profile (remembered per character) |
+| `/ftweaks profile new <name>` | Creates a profile as a copy of the current one and switches this character to it |
+| `/ftweaks profile copy <name>` | Copies that profile's values into this character's profile |
+| `/ftweaks profile delete <name>` | Deletes a profile (not Default, not the one in use). Characters that used it get Default |
 
 During combat, changes are queued until combat ends.
 
-## Editing values
+## Profiles
+Profiles are stored for the whole account (SavedVariables `jnxldrForeverTweaksDB`); each character remembers which one it uses
+(`jnxldrForeverTweaksCharDB`). Every character starts on **Default**. A profile keeps only the values you changed with
+`/ftweaks set` and its ground clutter switch; the rest comes from the built-in values, so a later version's new defaults reach
+your profiles too. `/ftweaks status` marks a value set in the profile with `*`.
+
+The game itself saves graphics CVars once for the whole installation (`WTF\Config.wtf`), not per character. That's fine: the
+add-on applies the profile of whichever character you log in with, at every login.
+
+Up to 1.2 the clutter switch was one setting for the account. 2.0 drops it: Default starts with ground clutter on (the built-in
+values). To keep a no-clutter setup, make a profile for it: `/ftweaks profile new NoClutter`, then `/ftweaks clutter off`.
+
+## Editing the built-in values
 Open `jnxldrForeverTweaks.lua` and edit the `TWEAKS` table at the top. One line per CVar: `name = value,`. To add a CVar, add a line;
 to stop managing one, delete its line. Then `/reload`. Values outside the game's range are clamped silently:
 `/ftweaks status` shows what the game actually accepted.
@@ -64,6 +85,9 @@ writing to chat. Its own changes never trigger it again, so it can't loop.
 ## Interface version
 The `.toc` says `## Interface: 16001`, the Forever interface number on 2026-11-06 (client 1.60.1). After a client patch, check it
 in game with `/dump select(4, GetBuildInfo())` and update the line. You can list several versions, e.g. `## Interface: 16001, 16002`.
+
+## Planned
+- A settings panel (Options > AddOns) with sliders for the values and a profile picker, in place of the slash commands.
 
 ## License
 MIT.

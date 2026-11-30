@@ -1,5 +1,7 @@
 -- jnxldrForeverTweaks: reapplies your graphics and screenshot CVars at login and after the graphics settings change.
--- ===== Edit your values here. Only the CVars in this table are ever touched. =====
+-- Values come from named profiles (account-wide); each character picks one. A profile stores only the values you changed
+-- with /ftweaks set; everything else comes from the built-in values below.
+-- ===== Built-in values. Only the CVars in this table are ever touched. =====
 local TWEAKS = {
     groundEffectDensity         = 256, -- grass/flora density (engine max)
     groundEffectDist            = 500, -- grass draw distance (engine max)
@@ -12,7 +14,7 @@ local TWEAKS = {
     screenshotQuality           = 10,  -- JPEG quality 1-10 (default 3); only used if the format falls back to jpeg
 }
 
--- Used instead of the values above while ground clutter is off (/ftweaks clutter off; saved per account).
+-- Used instead of the profile's values while its ground clutter is off (/ftweaks clutter off).
 -- The game ignores a write below a CVar's minimum (the old value stays), so each list is tried from the left
 -- and the first value the game keeps is used. /ftweaks status shows which one that was.
 local CLUTTER_OFF = {
@@ -20,6 +22,7 @@ local CLUTTER_OFF = {
     groundEffectDist    = { 0, 1, 2, 5, 10, 20, 40, 70 },
     groundEffectFade    = { 0, 1, 2, 5, 10, 20, 40, 70 },
 }
+local DEFAULT_PROFILE = "Default"
 local chosen = {} -- CVar -> the CLUTTER_OFF value the game accepted at the last apply
 
 -- Prefer C_CVar; fall back to the old globals if a client lacks it.
@@ -31,18 +34,65 @@ local enabled = true -- false after /ftweaks reset: no auto-reapply until /ftwea
 local applying = false
 local queued         -- action waiting for combat to end
 local timerPending = false
-local watched = {}
-for name in pairs(TWEAKS) do watched[name:lower()] = true end
+local watched, canonical = {}, {} -- lower-case CVar name -> true / -> name as in TWEAKS
+for name in pairs(TWEAKS) do watched[name:lower()] = true; canonical[name:lower()] = name end
 
-local function clutterOff() return jnxldrForeverTweaksDB and jnxldrForeverTweaksDB.clutterOff end
+local function say(msg) print("|cff66ccffjnxldrForeverTweaks|r: " .. msg) end
+
+-- ===== Saved data =====
+-- jnxldrForeverTweaksDB (account):       { version = 2, profiles = { [name] = { values = { [cvar] = value }, clutterOff = bool } } }
+-- jnxldrForeverTweaksCharDB (character): { profile = name }
+local function db()
+    if type(jnxldrForeverTweaksDB) ~= "table" then jnxldrForeverTweaksDB = {} end
+    local d = jnxldrForeverTweaksDB
+    if type(d.profiles) ~= "table" then d.profiles = {} end
+    if d.version ~= 2 then
+        -- 1.2.x kept one account-wide clutter switch. It is dropped: Default starts with
+        -- ground clutter on (the built-in values); turn it off per profile with /ftweaks clutter off.
+        d.clutterOff, d.version = nil, 2
+    end
+    if type(d.profiles[DEFAULT_PROFILE]) ~= "table" then d.profiles[DEFAULT_PROFILE] = {} end
+    for _, p in pairs(d.profiles) do
+        if type(p) == "table" and type(p.values) ~= "table" then p.values = {} end
+    end
+    return d
+end
+
+-- Name of an existing profile, matched without regard to case; nil if there is none.
+local function findProfile(name)
+    if not name or name == "" then return nil end
+    local profiles = db().profiles
+    if type(profiles[name]) == "table" then return name end
+    local lower = name:lower()
+    for n, p in pairs(profiles) do
+        if type(p) == "table" and n:lower() == lower then return n end
+    end
+end
+
+-- The active profile's name for this character (falls back to Default if its profile was deleted).
+local function activeName()
+    if type(jnxldrForeverTweaksCharDB) ~= "table" then jnxldrForeverTweaksCharDB = {} end
+    local name = findProfile(jnxldrForeverTweaksCharDB.profile) or DEFAULT_PROFILE
+    jnxldrForeverTweaksCharDB.profile = name
+    return name
+end
+
+local function active() return db().profiles[activeName()] end
+
+local function clutterOff() return active().clutterOff == true end
+
+-- The profile's value for a CVar (its own, else the built-in one).
+local function profileValue(name)
+    local v = active().values[name]
+    if v == nil then return TWEAKS[name] end
+    return v
+end
 
 -- The value we want for a CVar right now (for a clutter CVar: the accepted one, else the first to try).
 local function wanted(name)
     if clutterOff() and CLUTTER_OFF[name] ~= nil then return chosen[name] or CLUTTER_OFF[name][1] end
-    return TWEAKS[name]
+    return profileValue(name)
 end
-
-local function say(msg) print("|cff66ccffjnxldrForeverTweaks|r: " .. msg) end
 
 local function safe(fn, ...)
     if not fn then return nil end
@@ -86,7 +136,7 @@ local function apply()
         end
     end
     applying = false
-    local s = ("%d/%d applied"):format(ok, total)
+    local s = ("profile %s: %d/%d applied"):format(activeName(), ok, total)
     if ok < total then
         local failed = total - ok - clamped - missing
         s = s .. (" (%d clamped, %d missing, %d failed) - /ftweaks status"):format(clamped, missing, failed)
@@ -111,7 +161,8 @@ local function status()
     local names = {}
     for name in pairs(TWEAKS) do names[#names + 1] = name end
     table.sort(names, function(a, b) return a:lower() < b:lower() end)
-    say("requested / current / default")
+    say(("profile %s. requested / current / default (* = set in this profile)"):format(activeName()))
+    local own = active().values
     for _, name in ipairs(names) do
         local want, now, def = wanted(name), safe(GetCV, name), safe(DefaultCV, name)
         local flag
@@ -122,7 +173,8 @@ local function status()
         elseif same(now, want) then flag = tries and want ~= tries[1] and "|cff55ff55ok (lowest the game keeps)|r" or "|cff55ff55ok|r"
         elseif accepted[name] ~= nil and same(now, accepted[name]) then flag = "|cffffaa00clamped by the game|r"
         else flag = "|cffffaa00changed since last apply|r" end
-        print(("  %s: %s / %s / %s  %s"):format(name, tostring(want), now or "-", def or "-", flag))
+        print(("  %s%s: %s / %s / %s  %s"):format(name, own[name] ~= nil and "*" or "", tostring(want), now or "-",
+            def or "-", flag))
     end
     print("  Ground clutter: " .. (clutterOff() and "off (/ftweaks clutter on for your values)" or "your values (/ftweaks clutter off for none)"))
     if not enabled then print("  Auto-reapply is off (after /ftweaks reset).") end
@@ -180,21 +232,117 @@ f:SetScript("OnEvent", function(_, event, arg1)
     end
 end)
 
+-- ===== Commands =====
+local function copyProfile(p)
+    local values = {}
+    for k, v in pairs(p.values) do values[k] = v end
+    return { values = values, clutterOff = p.clutterOff }
+end
+
+local function listProfiles()
+    local names, users = {}, {}
+    for n, p in pairs(db().profiles) do if type(p) == "table" then names[#names + 1] = n end end
+    table.sort(names, function(a, b) return a:lower() < b:lower() end)
+    say("profiles (account-wide):")
+    for _, n in ipairs(names) do
+        local p = db().profiles[n]
+        local count = 0
+        for _ in pairs(p.values) do count = count + 1 end
+        print(("  %s%s: %d own value%s%s"):format(n, n == activeName() and " (this character)" or "", count,
+            count == 1 and "" or "s", p.clutterOff and ", ground clutter off" or ""))
+    end
+    print("  /ftweaks profile use|new|copy|delete <name>")
+end
+
+local function profileCommand(rest)
+    local sub, name = rest:match("^(%S*)%s*(.-)%s*$")
+    sub = (sub or ""):lower()
+    local d = db()
+    activeName() -- makes sure jnxldrForeverTweaksCharDB exists
+    if sub == "" or sub == "list" then
+        listProfiles()
+    elseif sub == "use" then
+        local found = findProfile(name)
+        if not found then say(("no profile '%s'. /ftweaks profile new %s creates it."):format(name, name)) return end
+        jnxldrForeverTweaksCharDB.profile = found
+        say("this character now uses profile " .. found .. ".")
+        run("apply")
+    elseif sub == "new" then
+        if name == "" then say("usage: /ftweaks profile new <name>") return end
+        if findProfile(name) then say("profile " .. findProfile(name) .. " already exists.") return end
+        local from = activeName()
+        d.profiles[name] = copyProfile(active())
+        jnxldrForeverTweaksCharDB.profile = name
+        say(("profile %s created as a copy of %s; this character now uses it."):format(name, from))
+        run("apply")
+    elseif sub == "copy" then
+        local found = findProfile(name)
+        if not found then say(("no profile '%s'."):format(name)) return end
+        if found == activeName() then say("that is this character's profile already.") return end
+        d.profiles[activeName()] = copyProfile(d.profiles[found])
+        say(("copied %s into %s."):format(found, activeName()))
+        run("apply")
+    elseif sub == "delete" then
+        local found = findProfile(name)
+        if not found then say(("no profile '%s'."):format(name)) return end
+        if found == DEFAULT_PROFILE then say("the Default profile can't be deleted.") return end
+        if found == activeName() then say("switch this character to another profile first.") return end
+        d.profiles[found] = nil
+        say(("deleted %s. Characters that used it get %s at their next login."):format(found, DEFAULT_PROFILE))
+    else
+        say("usage: /ftweaks profile [list | use <name> | new <name> | copy <name> | delete <name>]")
+    end
+end
+
+local function setCommand(rest, unset)
+    local cv, value = rest:match("^(%S*)%s*(.-)%s*$")
+    local name = cv and canonical[cv:lower()]
+    if not name then
+        local names = {}
+        for n in pairs(TWEAKS) do names[#names + 1] = n end
+        table.sort(names, function(a, b) return a:lower() < b:lower() end)
+        say((unset and "usage: /ftweaks unset <cvar>" or "usage: /ftweaks set <cvar> <value>") .. ". CVars: "
+            .. table.concat(names, ", "))
+        return
+    end
+    local values = active().values
+    if unset then
+        values[name] = nil
+        say(("%s back to the built-in %s in profile %s."):format(name, tostring(TWEAKS[name]), activeName()))
+    else
+        if value == "" then say("usage: /ftweaks set " .. name .. " <value>") return end
+        local v = value
+        if type(TWEAKS[name]) == "number" then
+            v = tonumber(value)
+            if not v then say(name .. " takes a number.") return end
+        end
+        if same(v, TWEAKS[name]) then values[name] = nil else values[name] = v end
+        say(("%s = %s in profile %s.%s"):format(name, tostring(v), activeName(),
+            clutterOff() and CLUTTER_OFF[name] and " Ground clutter is off, so this shows after /ftweaks clutter on." or ""))
+    end
+    run("apply")
+end
+
 SLASH_FOREVERTWEAKS1 = "/ftweaks"
 SlashCmdList.FOREVERTWEAKS = function(msg)
-    local cmd = (msg or ""):lower():match("^%s*(%S*)")
+    msg = msg or ""
+    local cmd, rest = msg:match("^%s*(%S*)%s*(.-)%s*$")
+    cmd = (cmd or ""):lower()
     if cmd == "" then run("apply")
     elseif cmd == "status" then status()
     elseif cmd == "reset" then run("reset")
+    elseif cmd == "profile" or cmd == "profiles" then profileCommand(rest)
+    elseif cmd == "set" then setCommand(rest, false)
+    elseif cmd == "unset" then setCommand(rest, true)
     elseif cmd == "clutter" then
-        local arg = (msg or ""):lower():match("^%s*%S+%s+(%S+)")
+        local arg = rest:lower()
         if arg == "off" or arg == "0" or arg == "on" then
-            jnxldrForeverTweaksDB = jnxldrForeverTweaksDB or {}
-            jnxldrForeverTweaksDB.clutterOff = (arg ~= "on")
-            say("ground clutter " .. (clutterOff() and "off" or "back to your values") .. ".")
+            active().clutterOff = (arg ~= "on")
+            say(("ground clutter %s in profile %s."):format(clutterOff() and "off" or "back to your values", activeName()))
             run("apply")
         else
-            say("ground clutter is " .. (clutterOff() and "off" or "on (your values)") .. ". Usage: /ftweaks clutter off | on")
+            say(("ground clutter is %s in profile %s. Usage: /ftweaks clutter off | on"):format(
+                clutterOff() and "off" or "on (your values)", activeName()))
         end
-    else say("usage: /ftweaks [status | reset | clutter off | clutter on]") end
+    else say("usage: /ftweaks [status | reset | clutter off|on | set <cvar> <value> | unset <cvar> | profile ...]") end
 end
