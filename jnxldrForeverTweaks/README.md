@@ -31,10 +31,27 @@ slider can't bring the grass back while this is on, because the add-on applies t
 3. On the character screen, open **AddOns** and check that jnxldrForeverTweaks is enabled. If it shows "out of date", see *Interface version*.
 4. Log in. The chat shows one line: `jnxldrForeverTweaks: profile Default: 9/9 applied`.
 
+## Settings panel
+**Options > AddOns > jnxldrForeverTweaks** (or `/ftweaks options`):
+- **Profile:** which profile this character uses, **New** (a copy of the current one, then switches to it), **Delete** (this
+  character and any that used it go back to Default; Default itself can't be deleted), **Copy values from** another profile.
+- **No ground clutter:** the same as `/ftweaks clutter off`. While it is ticked the three grass sliders are greyed out and their
+  note shows the value the game kept.
+- **A slider per value** (a check box for sharpening, a list for the screenshot format). Changes are saved in the profile and
+  applied at once. A changed value is marked `*`; its **Reset** button puts it back to the built-in value. A note under the name
+  says when the game holds something else (e.g. a value it refused).
+
+Slider ranges: grass density 16-256, distance 70-500 (the game ignores lower values; *No ground clutter* goes lower), fade
+0-500, weather 0-3, camera distance 1-4, zoom speed 1-50, JPEG quality 1-10. `/ftweaks set` takes values outside them.
+
+The game's own **Ground Clutter** slider (Graphics) still moves the grass while the settings are open; your values come back
+when the settings close.
+
 ## Slash commands
 | Command | What it does |
 |---|---|
 | `/ftweaks` | Applies all values again (and turns auto-reapply back on after a reset) |
+| `/ftweaks options` | Opens the settings panel |
 | `/ftweaks status` | Each CVar: requested / current / default, flagged *ok*, *clamped by the game*, *changed since last apply* or *does not exist* |
 | `/ftweaks reset` | Sets each CVar in the table back to the game default and turns auto-reapply off until `/ftweaks` or the next login |
 | `/ftweaks clutter off` | Ground clutter as low as the game allows (0 where it accepts it): `groundEffectDensity`, `groundEffectDist` and `groundEffectFade` instead of the profile's values. Saved in the profile |
@@ -85,9 +102,6 @@ writing to chat. Its own changes never trigger it again, so it can't loop.
 ## Interface version
 The `.toc` says `## Interface: 16001`, the Forever interface number on 2026-11-06 (client 1.60.1). After a client patch, check it
 in game with `/dump select(4, GetBuildInfo())` and update the line. You can list several versions, e.g. `## Interface: 16001, 16002`.
-
-## Planned
-- A settings panel (Options > AddOns) with sliders for the values and a profile picker, in place of the slash commands.
 
 ## License
 MIT.

@@ -1,6 +1,7 @@
 -- jnxldrForeverTweaks: reapplies your graphics and screenshot CVars at login and after the graphics settings change.
 -- Values come from named profiles (account-wide); each character picks one. A profile stores only the values you changed
--- with /ftweaks set; everything else comes from the built-in values below.
+-- with /ftweaks set or the settings panel (Options.lua); everything else comes from the built-in values below.
+local _, ns = ...
 -- ===== Built-in values. Only the CVars in this table are ever touched. =====
 local TWEAKS = {
     groundEffectDensity         = 256, -- grass/flora density (engine max)
@@ -180,17 +181,21 @@ local function status()
     if not enabled then print("  Auto-reapply is off (after /ftweaks reset).") end
 end
 
--- action: "login" / "apply" (print result), "auto" (silent), "reset"
+-- action: "login" / "apply" (print result), "quiet" (apply silently, auto-reapply back on: the settings panel),
+-- "auto" (silent), "reset"
 local function run(action)
     if InCombatLockdown() then
         if action ~= "auto" or not queued then queued = action end
         if action == "apply" or action == "reset" then say("in combat; will " .. action .. " when combat ends.") end
         return
     end
-    if action == "reset" then return reset() end
-    if action ~= "auto" then enabled = true end
-    local result = apply()
-    if action ~= "auto" then say(result) end
+    if action == "reset" then reset()
+    else
+        if action ~= "auto" then enabled = true end
+        local result = apply()
+        if action == "login" or action == "apply" then say(result) end
+    end
+    if ns.Refresh then ns.Refresh() end -- settings panel, if it is open
 end
 
 -- Reapply only if one of our CVars differs from what the game accepted last time.
@@ -232,19 +237,108 @@ f:SetScript("OnEvent", function(_, event, arg1)
     end
 end)
 
--- ===== Commands =====
+-- ===== Profile and value changes (used by the slash commands and the settings panel) =====
+-- Each returns a message for chat (or nil, message on refusal) and applies the result.
 local function copyProfile(p)
     local values = {}
     for k, v in pairs(p.values) do values[k] = v end
     return { values = values, clutterOff = p.clutterOff }
 end
 
-local function listProfiles()
-    local names, users = {}, {}
+local function profileNames()
+    local names = {}
     for n, p in pairs(db().profiles) do if type(p) == "table" then names[#names + 1] = n end end
     table.sort(names, function(a, b) return a:lower() < b:lower() end)
+    return names
+end
+
+local function useProfile(name)
+    local found = findProfile(name)
+    if not found then return nil, ("no profile '%s'. /ftweaks profile new %s creates it."):format(name, name) end
+    activeName() -- makes sure jnxldrForeverTweaksCharDB exists
+    jnxldrForeverTweaksCharDB.profile = found
+    run("quiet")
+    return "this character now uses profile " .. found .. "."
+end
+
+local function newProfile(name)
+    name = (name or ""):match("^%s*(.-)%s*$")
+    if name == "" then return nil, "a profile needs a name." end
+    if findProfile(name) then return nil, "profile " .. findProfile(name) .. " already exists." end
+    local from = activeName()
+    db().profiles[name] = copyProfile(active())
+    jnxldrForeverTweaksCharDB.profile = name
+    run("quiet")
+    return ("profile %s created as a copy of %s; this character now uses it."):format(name, from)
+end
+
+local function copyFrom(name)
+    local found = findProfile(name)
+    if not found then return nil, ("no profile '%s'."):format(name) end
+    if found == activeName() then return nil, "that is this character's profile already." end
+    db().profiles[activeName()] = copyProfile(db().profiles[found])
+    run("quiet")
+    return ("copied %s into %s."):format(found, activeName())
+end
+
+-- switchAway: delete the profile in use too, moving this character to Default (the panel's Delete button).
+local function deleteProfile(name, switchAway)
+    local found = findProfile(name)
+    if not found then return nil, ("no profile '%s'."):format(name) end
+    if found == DEFAULT_PROFILE then return nil, "the Default profile can't be deleted." end
+    if found == activeName() then
+        if not switchAway then return nil, "switch this character to another profile first." end
+        jnxldrForeverTweaksCharDB.profile = DEFAULT_PROFILE
+    end
+    db().profiles[found] = nil
+    run("quiet")
+    return ("deleted %s. This character and any that used it are on %s now."):format(found, activeName())
+end
+
+-- value nil = back to the built-in value. Returns the message, or nil + why.
+local function setValue(name, value)
+    name = name and canonical[name:lower()]
+    if not name then return nil, "not one of this add-on's CVars." end
+    local values = active().values
+    if value == nil then
+        values[name] = nil
+        run("quiet")
+        return ("%s back to the built-in %s in profile %s."):format(name, tostring(TWEAKS[name]), activeName())
+    end
+    local v = value
+    if type(TWEAKS[name]) == "number" then
+        v = tonumber(value)
+        if not v then return nil, name .. " takes a number." end
+    else
+        v = tostring(value)
+    end
+    if same(v, TWEAKS[name]) then values[name] = nil else values[name] = v end
+    run("quiet")
+    return ("%s = %s in profile %s.%s"):format(name, tostring(v), activeName(),
+        clutterOff() and CLUTTER_OFF[name] and " Ground clutter is off, so this shows after /ftweaks clutter on." or "")
+end
+
+local function setClutterOff(off)
+    active().clutterOff = off and true or nil
+    run("quiet")
+    return ("ground clutter %s in profile %s."):format(off and "off" or "back to your values", activeName())
+end
+
+-- For the settings panel (Options.lua).
+ns.TWEAKS, ns.CLUTTER_OFF, ns.DEFAULT_PROFILE = TWEAKS, CLUTTER_OFF, DEFAULT_PROFILE
+ns.say, ns.db, ns.activeName, ns.active = say, db, activeName, active
+ns.clutterOff, ns.profileValue, ns.profileNames = clutterOff, profileValue, profileNames
+ns.useProfile, ns.newProfile, ns.copyFrom, ns.deleteProfile = useProfile, newProfile, copyFrom, deleteProfile
+ns.setValue, ns.setClutterOff = setValue, setClutterOff
+ns.current = function(name) return safe(GetCV, name) end
+ns.chosen = chosen -- clutter-off values the game kept
+
+-- ===== Commands =====
+local function report(msg, err) say(msg or err) end
+
+local function listProfiles()
     say("profiles (account-wide):")
-    for _, n in ipairs(names) do
+    for _, n in ipairs(profileNames()) do
         local p = db().profiles[n]
         local count = 0
         for _ in pairs(p.values) do count = count + 1 end
@@ -257,38 +351,13 @@ end
 local function profileCommand(rest)
     local sub, name = rest:match("^(%S*)%s*(.-)%s*$")
     sub = (sub or ""):lower()
-    local d = db()
-    activeName() -- makes sure jnxldrForeverTweaksCharDB exists
-    if sub == "" or sub == "list" then
-        listProfiles()
-    elseif sub == "use" then
-        local found = findProfile(name)
-        if not found then say(("no profile '%s'. /ftweaks profile new %s creates it."):format(name, name)) return end
-        jnxldrForeverTweaksCharDB.profile = found
-        say("this character now uses profile " .. found .. ".")
-        run("apply")
+    if sub == "" or sub == "list" then listProfiles()
+    elseif sub == "use" then report(useProfile(name))
     elseif sub == "new" then
         if name == "" then say("usage: /ftweaks profile new <name>") return end
-        if findProfile(name) then say("profile " .. findProfile(name) .. " already exists.") return end
-        local from = activeName()
-        d.profiles[name] = copyProfile(active())
-        jnxldrForeverTweaksCharDB.profile = name
-        say(("profile %s created as a copy of %s; this character now uses it."):format(name, from))
-        run("apply")
-    elseif sub == "copy" then
-        local found = findProfile(name)
-        if not found then say(("no profile '%s'."):format(name)) return end
-        if found == activeName() then say("that is this character's profile already.") return end
-        d.profiles[activeName()] = copyProfile(d.profiles[found])
-        say(("copied %s into %s."):format(found, activeName()))
-        run("apply")
-    elseif sub == "delete" then
-        local found = findProfile(name)
-        if not found then say(("no profile '%s'."):format(name)) return end
-        if found == DEFAULT_PROFILE then say("the Default profile can't be deleted.") return end
-        if found == activeName() then say("switch this character to another profile first.") return end
-        d.profiles[found] = nil
-        say(("deleted %s. Characters that used it get %s at their next login."):format(found, DEFAULT_PROFILE))
+        report(newProfile(name))
+    elseif sub == "copy" then report(copyFrom(name))
+    elseif sub == "delete" then report(deleteProfile(name, false))
     else
         say("usage: /ftweaks profile [list | use <name> | new <name> | copy <name> | delete <name>]")
     end
@@ -305,22 +374,9 @@ local function setCommand(rest, unset)
             .. table.concat(names, ", "))
         return
     end
-    local values = active().values
-    if unset then
-        values[name] = nil
-        say(("%s back to the built-in %s in profile %s."):format(name, tostring(TWEAKS[name]), activeName()))
-    else
-        if value == "" then say("usage: /ftweaks set " .. name .. " <value>") return end
-        local v = value
-        if type(TWEAKS[name]) == "number" then
-            v = tonumber(value)
-            if not v then say(name .. " takes a number.") return end
-        end
-        if same(v, TWEAKS[name]) then values[name] = nil else values[name] = v end
-        say(("%s = %s in profile %s.%s"):format(name, tostring(v), activeName(),
-            clutterOff() and CLUTTER_OFF[name] and " Ground clutter is off, so this shows after /ftweaks clutter on." or ""))
-    end
-    run("apply")
+    if unset then return report(setValue(name, nil)) end
+    if value == "" then say("usage: /ftweaks set " .. name .. " <value>") return end
+    report(setValue(name, value))
 end
 
 SLASH_FOREVERTWEAKS1 = "/ftweaks"
@@ -331,18 +387,18 @@ SlashCmdList.FOREVERTWEAKS = function(msg)
     if cmd == "" then run("apply")
     elseif cmd == "status" then status()
     elseif cmd == "reset" then run("reset")
+    elseif cmd == "options" or cmd == "config" or cmd == "settings" then
+        if ns.OpenOptions then ns.OpenOptions() else say("no settings panel on this client.") end
     elseif cmd == "profile" or cmd == "profiles" then profileCommand(rest)
     elseif cmd == "set" then setCommand(rest, false)
     elseif cmd == "unset" then setCommand(rest, true)
     elseif cmd == "clutter" then
         local arg = rest:lower()
         if arg == "off" or arg == "0" or arg == "on" then
-            active().clutterOff = (arg ~= "on")
-            say(("ground clutter %s in profile %s."):format(clutterOff() and "off" or "back to your values", activeName()))
-            run("apply")
+            say(setClutterOff(arg ~= "on"))
         else
             say(("ground clutter is %s in profile %s. Usage: /ftweaks clutter off | on"):format(
                 clutterOff() and "off" or "on (your values)", activeName()))
         end
-    else say("usage: /ftweaks [status | reset | clutter off|on | set <cvar> <value> | unset <cvar> | profile ...]") end
+    else say("usage: /ftweaks [options | status | reset | clutter off|on | set <cvar> <value> | unset <cvar> | profile ...]") end
 end

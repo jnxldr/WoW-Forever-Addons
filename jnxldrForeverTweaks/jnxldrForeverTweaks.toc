@@ -1,9 +1,10 @@
 ## Interface: 16001
 ## Title: jnxldrForeverTweaks
-## Notes: Reapplies your preferred graphics and screenshot CVars at login and after graphics settings change, with named profiles per character. /ftweaks
+## Notes: Reapplies your preferred graphics and screenshot CVars at login and after graphics settings change, with named profiles per character and a settings panel (Options > AddOns). /ftweaks
 ## Author: jnxldr
 ## SavedVariables: jnxldrForeverTweaksDB
 ## SavedVariablesPerCharacter: jnxldrForeverTweaksCharDB
-## Version: 2.0.0
+## Version: 2.1.0
 
 jnxldrForeverTweaks.lua
+Options.lua
