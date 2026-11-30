@@ -16,9 +16,11 @@ login and applies them again after the in-game graphics settings overwrite them.
 | screenshotFormat | png | Lossless screenshots (default jpeg). If `/ftweaks status` says the game rejected it, use `tga` (also lossless, larger files) |
 | screenshotQuality | 10 | JPEG quality, 1-10 (default 3). Only matters if the format is jpeg |
 
-The add-on touches no CVar outside this table. With `/ftweaks clutter off`, the three `groundEffect*` CVars are set to 0
-instead (no grass or flora); the Ground Clutter slider can't bring them back while that is on, because the add-on reapplies 0.
-If the game won't go as low as 0, `/ftweaks status` shows the value it accepted as *clamped by the game*.
+The add-on touches no CVar outside this table. With `/ftweaks clutter off`, the three `groundEffect*` CVars are set as low
+as the game allows instead: the game ignores a value below its minimum (the old value stays), so the add-on tries 0 first, then
+a few low values up to the engine defaults (density 16, distance and fade 70), and keeps the first one the game accepts.
+`/ftweaks status` shows which value that was (*ok (lowest the game keeps)*), or *the game kept none of …*. The Ground Clutter
+slider can't bring the grass back while this is on, because the add-on applies these values again.
 
 ## Install
 1. Close the game, or plan to `/reload` after copying.
@@ -33,7 +35,7 @@ If the game won't go as low as 0, `/ftweaks status` shows the value it accepted 
 | `/ftweaks` | Applies all values again (and turns auto-reapply back on after a reset) |
 | `/ftweaks status` | Each CVar: requested / current / default, flagged *ok*, *clamped by the game*, *changed since last apply* or *does not exist* |
 | `/ftweaks reset` | Sets each CVar in the table back to the game default and turns auto-reapply off until `/ftweaks` or the next login |
-| `/ftweaks clutter off` | Ground clutter to zero: `groundEffectDensity`, `groundEffectDist` and `groundEffectFade` become 0 instead of the table values. Saved for the account, so it stays off after logout |
+| `/ftweaks clutter off` | Ground clutter as low as the game allows (0 where it accepts it): `groundEffectDensity`, `groundEffectDist` and `groundEffectFade` instead of the table values. Saved for the account, so it stays off after logout |
 | `/ftweaks clutter on` | Back to the table values for those three |
 | `/ftweaks clutter` | Shows whether ground clutter is off |
 

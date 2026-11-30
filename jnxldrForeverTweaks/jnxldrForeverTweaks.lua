@@ -13,11 +13,14 @@ local TWEAKS = {
 }
 
 -- Used instead of the values above while ground clutter is off (/ftweaks clutter off; saved per account).
+-- The game ignores a write below a CVar's minimum (the old value stays), so each list is tried from the left
+-- and the first value the game keeps is used. /ftweaks status shows which one that was.
 local CLUTTER_OFF = {
-    groundEffectDensity = 0,
-    groundEffectDist    = 0,
-    groundEffectFade    = 0,
+    groundEffectDensity = { 0, 1, 2, 4, 8, 12, 16 },
+    groundEffectDist    = { 0, 1, 2, 5, 10, 20, 40, 70 },
+    groundEffectFade    = { 0, 1, 2, 5, 10, 20, 40, 70 },
 }
+local chosen = {} -- CVar -> the CLUTTER_OFF value the game accepted at the last apply
 
 -- Prefer C_CVar; fall back to the old globals if a client lacks it.
 local C = C_CVar or {}
@@ -33,9 +36,9 @@ for name in pairs(TWEAKS) do watched[name:lower()] = true end
 
 local function clutterOff() return jnxldrForeverTweaksDB and jnxldrForeverTweaksDB.clutterOff end
 
--- The value we want for a CVar right now.
+-- The value we want for a CVar right now (for a clutter CVar: the accepted one, else the first to try).
 local function wanted(name)
-    if clutterOff() and CLUTTER_OFF[name] ~= nil then return CLUTTER_OFF[name] end
+    if clutterOff() and CLUTTER_OFF[name] ~= nil then return chosen[name] or CLUTTER_OFF[name][1] end
     return TWEAKS[name]
 end
 
@@ -65,8 +68,17 @@ local function apply()
     for name in pairs(TWEAKS) do
         local want = wanted(name)
         total = total + 1
+        local tries = clutterOff() and CLUTTER_OFF[name]
+        if not tries then chosen[name] = nil end
         if safe(GetCV, name) == nil then
             missing = missing + 1
+        elseif tries then
+            chosen[name] = nil
+            for _, v in ipairs(tries) do
+                if trySet(name, v) and same(safe(GetCV, name), v) then chosen[name] = v break end
+            end
+            accepted[name] = safe(GetCV, name)
+            if chosen[name] ~= nil then ok = ok + 1 else clamped = clamped + 1 end
         elseif trySet(name, want) then
             local now = safe(GetCV, name)
             accepted[name] = now
@@ -103,8 +115,11 @@ local function status()
     for _, name in ipairs(names) do
         local want, now, def = wanted(name), safe(GetCV, name), safe(DefaultCV, name)
         local flag
+        local tries = clutterOff() and CLUTTER_OFF[name]
         if now == nil then flag = "|cffff5555does not exist|r"
-        elseif same(now, want) then flag = "|cff55ff55ok|r"
+        elseif tries and chosen[name] == nil then
+            flag = ("|cffff5555the game kept none of %s|r"):format(table.concat(tries, ", "))
+        elseif same(now, want) then flag = tries and want ~= tries[1] and "|cff55ff55ok (lowest the game keeps)|r" or "|cff55ff55ok|r"
         elseif accepted[name] ~= nil and same(now, accepted[name]) then flag = "|cffffaa00clamped by the game|r"
         else flag = "|cffffaa00changed since last apply|r" end
         print(("  %s: %s / %s / %s  %s"):format(name, tostring(want), now or "-", def or "-", flag))

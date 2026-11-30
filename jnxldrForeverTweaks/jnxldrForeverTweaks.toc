@@ -3,6 +3,6 @@
 ## Notes: Reapplies your preferred graphics and screenshot CVars at login and after graphics settings change. /ftweaks
 ## Author: jnxldr
 ## SavedVariables: jnxldrForeverTweaksDB
-## Version: 1.2.0
+## Version: 1.2.1
 
 jnxldrForeverTweaks.lua
