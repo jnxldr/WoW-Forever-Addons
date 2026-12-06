@@ -17,6 +17,16 @@ local ROWS = {
     { head = "Screenshots" },
     { cvar = "screenshotFormat", label = "Format", kind = "choice", choices = { "jpeg", "png", "tga" } },
     { cvar = "screenshotQuality", label = "JPEG quality", min = 1, max = 10, step = 1 },
+    { head = "Past the game's graphics menu (the Max profile sets these)",
+      hint = "Unless the profile sets one, the game's own value stays (from its graphics settings). Reset gives it back." },
+    { cvar = "lodObjectMinSize", label = "Smallest object drawn", min = 0, max = 50, step = 1 },
+    { cvar = "lodObjectCullSize", label = "Object cull size", min = 0, max = 35, step = 1 },
+    { cvar = "lodObjectFadeScale", label = "Object fade distance", min = 50, max = 300, step = 10 },
+    { cvar = "doodadLodScale", label = "Small object detail distance", min = 50, max = 300, step = 10 },
+    { cvar = "wmoLodDist", label = "Building detail distance", min = 100, max = 1500, step = 50 },
+    { cvar = "terrainLodDist", label = "Terrain detail distance", min = 200, max = 1500, step = 50 },
+    { cvar = "horizonStart", label = "Horizon starts at", min = 1000, max = 10000, step = 250 },
+    { cvar = "shadowTextureSize", label = "Shadow map size", kind = "choice", choices = { "1024", "2048", "4096" } },
 }
 local LABEL_X, CONTROL_X, CONTROL_W, ROW_H = 24, 220, 250, 40
 
@@ -154,6 +164,7 @@ local function NoteText(row)
         local kept = ns.chosen[cvar]
         return kept and ("off: %s (lowest the game keeps)"):format(kept) or "|cffff5555the game kept no low value|r"
     end
+    if not ns.managed(cvar) then return "game's own value" end
     local want = ns.profileValue(cvar)
     local x, y = tonumber(now), tonumber(want)
     if (x and y and math.abs(x - y) < 1e-4) or tostring(now) == tostring(want) then return "" end
@@ -168,7 +179,11 @@ local function AddRow(row, y)
     end)
     reset:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(("Back to the built-in %s"):format(Show(ns.TWEAKS[row.cvar], row.decimals)), 1, 1, 1)
+        if ns.TWEAKS[row.cvar] == nil then
+            GameTooltip:SetText("Back to the game's own value (its graphics settings)", 1, 1, 1)
+        else
+            GameTooltip:SetText(("Back to the built-in %s"):format(Show(ns.TWEAKS[row.cvar], row.decimals)), 1, 1, 1)
+        end
         GameTooltip:Show()
     end)
     reset:SetScript("OnLeave", GameTooltip_Hide)
@@ -176,12 +191,12 @@ local function AddRow(row, y)
 
     if row.kind == "check" then
         local cb = Check({ "TOPLEFT", CONTROL_X - 4, y - 1 }, function(on) ns.setValue(row.cvar, on and 1 or 0) end)
-        refreshers[#refreshers + 1] = function() cb:SetChecked(tonumber(ns.profileValue(row.cvar)) == 1) end
+        refreshers[#refreshers + 1] = function() cb:SetChecked(tonumber(ns.shownValue(row.cvar)) == 1) end
         setEnabled = function(on) cb:SetEnabled(on) end
     elseif row.kind == "choice" then
         local dd = Dropdown(CONTROL_W - 60, { "TOPLEFT", CONTROL_X, y + 2 }, function(_, root)
             for _, c in ipairs(row.choices) do
-                root:CreateRadio(c, function() return tostring(ns.profileValue(row.cvar)) == c end,
+                root:CreateRadio(c, function() return tostring(ns.shownValue(row.cvar)) == c end,
                     function() ns.setValue(row.cvar, c) end)
             end
         end)
@@ -194,7 +209,7 @@ local function AddRow(row, y)
         ms:SetSize(CONTROL_W, 28)
         if ms.Slider.SetObeyStepOnDrag then ms.Slider:SetObeyStepOnDrag(true) end
         local steps = math.floor((row.max - row.min) / row.step + 0.5)
-        local start = Snap(row, tonumber(ns.profileValue(row.cvar)) or row.min)
+        local start = Snap(row, tonumber(ns.shownValue(row.cvar)) or row.min)
         ms:Init(start, row.min, row.max, steps, {
             [Mixin.Label.Right] = function(v) return Show(Snap(row, v), row.decimals) end,
         })
@@ -203,7 +218,7 @@ local function AddRow(row, y)
         ms:RegisterCallback(Mixin.Event.OnValueChanged, function(_, v)
             if filling then return end
             v = Snap(row, v)
-            if v == tonumber(ns.profileValue(row.cvar)) then pending = nil return end
+            if v == tonumber(ns.shownValue(row.cvar)) then pending = nil return end
             pending, token = v, token + 1
             local mine = token
             C_Timer.After(0.25, function()
@@ -215,7 +230,7 @@ local function AddRow(row, y)
         end, ms)
         refreshers[#refreshers + 1] = function()
             if pending ~= nil then return end -- keep the thumb where the user is dragging it
-            local v = tonumber(ns.profileValue(row.cvar)) or row.min
+            local v = tonumber(ns.shownValue(row.cvar)) or row.min
             ms:SetValue(Snap(row, v))
         end
         setEnabled = function(on) (ms.SetEnabled and ms or ms.Slider):SetEnabled(on) end
@@ -295,6 +310,10 @@ local function Build()
             h:SetPoint("TOPLEFT", 16, y - 6)
             h:SetText(row.head)
             y = y - 30
+            if row.hint then
+                Hint(row.hint, { "TOPLEFT", LABEL_X, y + 2 })
+                y = y - 22
+            end
         else
             AddRow(row, y)
             y = y - ROW_H
@@ -303,7 +322,8 @@ local function Build()
 
     y = y - 8
     Hint("The game's own Ground Clutter slider (Graphics) changes the grass while these settings are open; your values\n"
-        .. "come back when the settings close. /ftweaks status lists requested / current / game default.",
+        .. "come back when the settings close. The same goes for the View Distance and Environment Detail sliders and the\n"
+        .. "values past the menu. /ftweaks status lists requested / current / game default.",
         { "TOPLEFT", LABEL_X, y })
     content:SetHeight(-y + 50)
 end

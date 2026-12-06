@@ -18,11 +18,33 @@ Built-in values (a new profile starts with these):
 | screenshotFormat | png | Lossless screenshots (default jpeg). If `/ftweaks status` says the game rejected it, use `tga` (also lossless, larger files) |
 | screenshotQuality | 10 | JPEG quality, 1-10 (default 3). Only matters if the format is jpeg |
 
-The add-on touches no CVar outside this table. With `/ftweaks clutter off`, the three `groundEffect*` CVars are set as low
+The add-on touches no CVar outside this table and the Max table below. With `/ftweaks clutter off`, the three `groundEffect*` CVars are set as low
 as the game allows instead: the game ignores a value below its minimum (the old value stays), so the add-on tries 0 first, then
 a few low values up to the engine defaults (density 16, distance and fade 70), and keeps the first one the game accepts.
 `/ftweaks status` shows which value that was (*ok (lowest the game keeps)*), or *the game kept none of …*. The Ground Clutter
 slider can't bring the grass back while this is on, because the add-on applies these values again.
+
+## Past the game's graphics menu: the Max profile
+Some CVars go further than the highest options in the game's graphics menu. They have **no built-in value**: Default and any
+profile that doesn't set them leave them to the game (its View Distance, Environment Detail and Shadow settings write them).
+The add-on creates one profile, **Max**, that sets them all (once; if you delete it, it stays deleted):
+
+| CVar | Max | Highest in the game's menu | Effect |
+|---|---|---|---|
+| lodObjectMinSize | 0 | 30 or less | Objects smaller than this aren't drawn |
+| lodObjectCullSize | 8 | 14 | Small objects are culled at range below this size |
+| lodObjectFadeScale | 200 | 150 | Objects fade out further away |
+| doodadLodScale | 200 | 150 | Small objects (doodads) stay detailed further out |
+| wmoLodDist | 800 | 400 | Buildings stay detailed further out |
+| terrainLodDist | 1000 | 650 | Terrain stays detailed further out |
+| horizonStart | 6000 | 4000 | Full-detail terrain before the low-detail horizon |
+| shadowTextureSize | 4096 | 2048 | Sharper shadows |
+
+These cost frame rate, mostly in cities and busy areas. The game may refuse or limit some of them: `/ftweaks status` shows
+*clamped by the game* for those. Use Max with `/ftweaks profile use Max` or the panel's profile list; any profile can set one
+of these with `/ftweaks set` or its slider. When the profile in use no longer sets one (another profile, **Reset**, `/ftweaks
+unset`), the add-on puts back the value the game had before. If you change the game's graphics menu while a profile holds one
+of these, the add-on applies its value again and gives back the menu's new value later.
 
 ## Install
 1. Close the game, or plan to `/reload` after copying.
@@ -44,6 +66,9 @@ slider can't bring the grass back while this is on, because the add-on applies t
 Slider ranges: grass density 16-256, distance 70-500 (the game ignores lower values; *No ground clutter* goes lower), fade
 0-500, weather 0-3, camera distance 1-4, zoom speed 1-50, JPEG quality 1-10. `/ftweaks set` takes values outside them.
 
+**Past the game's graphics menu** has a row for each Max CVar. A row the profile doesn't set shows the game's own value
+(note *game's own value*); moving its slider makes the profile set it, and **Reset** gives it back to the game.
+
 The game's own **Ground Clutter** slider (Graphics) still moves the grass while the settings are open; your values come back
 when the settings close.
 
@@ -53,12 +78,12 @@ when the settings close.
 | `/ftweaks` | Applies all values again (and turns auto-reapply back on after a reset) |
 | `/ftweaks options` | Opens the settings panel |
 | `/ftweaks status` | Each CVar: requested / current / default, flagged *ok*, *clamped by the game*, *changed since last apply* or *does not exist* |
-| `/ftweaks reset` | Sets each CVar in the table back to the game default and turns auto-reapply off until `/ftweaks` or the next login |
+| `/ftweaks reset` | Sets each built-in CVar back to the game default (Max CVars back to the game's own value) and turns auto-reapply off until `/ftweaks` or the next login |
 | `/ftweaks clutter off` | Ground clutter as low as the game allows (0 where it accepts it): `groundEffectDensity`, `groundEffectDist` and `groundEffectFade` instead of the profile's values. Saved in the profile |
 | `/ftweaks clutter on` | Back to the profile's values for those three |
 | `/ftweaks clutter` | Shows whether ground clutter is off in this profile |
-| `/ftweaks set <cvar> <value>` | Changes one value in this character's profile and applies it, e.g. `/ftweaks set weatherDensity 2`. Only CVars in the table above |
-| `/ftweaks unset <cvar>` | Back to the built-in value in this profile |
+| `/ftweaks set <cvar> <value>` | Changes one value in this character's profile and applies it, e.g. `/ftweaks set weatherDensity 2`. Only CVars in the tables above |
+| `/ftweaks unset <cvar>` | Back to the built-in value in this profile (for a Max CVar: back to the game's own value) |
 | `/ftweaks profile` | Lists the profiles: which one this character uses, how many own values each has, clutter off or not |
 | `/ftweaks profile use <name>` | This character uses that profile (remembered per character) |
 | `/ftweaks profile new <name>` | Creates a profile as a copy of the current one and switches this character to it |

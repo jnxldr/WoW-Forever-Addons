@@ -15,6 +15,21 @@ local TWEAKS = {
     screenshotQuality           = 10,  -- JPEG quality 1-10 (default 3); only used if the format falls back to jpeg
 }
 
+-- ===== Past the game's graphics menu. These have no built-in value: the game's own value (from its graphics settings)
+-- stays unless a profile sets one. The values here make up the Max profile, created once (delete it if you don't want it).
+-- When the active profile no longer sets one, the value the game had before is put back. =====
+local EXTRAS = {
+    lodObjectMinSize   = 0,    -- objects smaller than this aren't drawn (the menu's highest Environment Detail leaves some out)
+    lodObjectCullSize  = 8,    -- objects this small get culled at range (menu's highest: 14)
+    lodObjectFadeScale = 200,  -- objects fade out further away (menu's highest: 150)
+    doodadLodScale     = 200,  -- small objects (doodads) stay detailed further out (menu's highest: 150)
+    wmoLodDist         = 800,  -- buildings (WMOs) stay detailed further out (menu: 400)
+    terrainLodDist     = 1000, -- terrain stays detailed further out (menu's highest: 650)
+    horizonStart       = 6000, -- full-detail terrain before the low-detail horizon (menu's highest: 4000)
+    shadowTextureSize  = 4096, -- sharper shadows (Ultra High shadows: 2048)
+}
+local MAX_PROFILE = "Max"
+
 -- Used instead of the profile's values while its ground clutter is off (/ftweaks clutter off).
 -- The game ignores a write below a CVar's minimum (the old value stays), so each list is tried from the left
 -- and the first value the game keeps is used. /ftweaks status shows which one that was.
@@ -35,13 +50,25 @@ local enabled = true -- false after /ftweaks reset: no auto-reapply until /ftwea
 local applying = false
 local queued         -- action waiting for combat to end
 local timerPending = false
-local watched, canonical = {}, {} -- lower-case CVar name -> true / -> name as in TWEAKS
-for name in pairs(TWEAKS) do watched[name:lower()] = true; canonical[name:lower()] = name end
+local ALL = {} -- every CVar this add-on may touch
+for name in pairs(TWEAKS) do ALL[name] = true end
+for name in pairs(EXTRAS) do ALL[name] = true end
+local watched, canonical = {}, {} -- lower-case CVar name -> true / -> name as in TWEAKS or EXTRAS
+for name in pairs(ALL) do watched[name:lower()] = true; canonical[name:lower()] = name end
+
+local function sortedNames()
+    local names = {}
+    for name in pairs(ALL) do names[#names + 1] = name end
+    table.sort(names, function(a, b) return a:lower() < b:lower() end)
+    return names
+end
 
 local function say(msg) print("|cff66ccffjnxldrForeverTweaks|r: " .. msg) end
 
 -- ===== Saved data =====
--- jnxldrForeverTweaksDB (account):       { version = 2, profiles = { [name] = { values = { [cvar] = value }, clutterOff = bool } } }
+-- jnxldrForeverTweaksDB (account):       { version = 2, profiles = { [name] = { values = { [cvar] = value }, clutterOff = bool } },
+--                                          gameValues = { [extra cvar] = the game's value before a profile took it over },
+--                                          maxCreated = true once the Max profile was made }
 -- jnxldrForeverTweaksCharDB (character): { profile = name }
 local function db()
     if type(jnxldrForeverTweaksDB) ~= "table" then jnxldrForeverTweaksDB = {} end
@@ -53,6 +80,17 @@ local function db()
         d.clutterOff, d.version = nil, 2
     end
     if type(d.profiles[DEFAULT_PROFILE]) ~= "table" then d.profiles[DEFAULT_PROFILE] = {} end
+    if type(d.gameValues) ~= "table" then d.gameValues = {} end
+    if not d.maxCreated then -- once: a deleted Max stays deleted
+        local taken = false
+        for n in pairs(d.profiles) do if n:lower() == MAX_PROFILE:lower() then taken = true end end
+        if not taken then
+            local values = {}
+            for k, v in pairs(EXTRAS) do values[k] = v end
+            d.profiles[MAX_PROFILE] = { values = values }
+        end
+        d.maxCreated = true
+    end
     for _, p in pairs(d.profiles) do
         if type(p) == "table" and type(p.values) ~= "table" then p.values = {} end
     end
@@ -82,7 +120,12 @@ local function active() return db().profiles[activeName()] end
 
 local function clutterOff() return active().clutterOff == true end
 
--- The profile's value for a CVar (its own, else the built-in one).
+-- Whether the active profile sets this CVar (built-in ones always; an EXTRAS one only if the profile has a value).
+local function managed(name) return TWEAKS[name] ~= nil or active().values[name] ~= nil end
+
+local function isNumber(name) return type(TWEAKS[name] or EXTRAS[name]) == "number" end
+
+-- The profile's value for a CVar (its own, else the built-in one; nil for an EXTRAS CVar it doesn't set).
 local function profileValue(name)
     local v = active().values[name]
     if v == nil then return TWEAKS[name] end
@@ -113,27 +156,51 @@ local function trySet(name, value)
     return ok and res ~= false -- C_CVar.SetCVar returns false on failure; the old global returns nothing
 end
 
+-- An EXTRAS CVar the active profile doesn't set: put back the game's value from before we took it over.
+local function giveBack(name)
+    local d = db()
+    local orig = d.gameValues[name]
+    if orig ~= nil and safe(GetCV, name) ~= nil then trySet(name, orig) end
+    d.gameValues[name] = nil
+    accepted[name] = nil
+end
+
+-- Before writing an EXTRAS CVar: remember the game's value the first time, and again whenever the game changed it
+-- since our last write (its graphics menu sets several of these), so giveBack restores the menu's current choice.
+local function rememberGameValue(name)
+    local d, now = db(), safe(GetCV, name)
+    if now == nil then return end
+    if d.gameValues[name] == nil or (accepted[name] ~= nil and not same(now, accepted[name])) then
+        d.gameValues[name] = now
+    end
+end
+
 local function apply()
     local total, ok, clamped, missing = 0, 0, 0, 0
     applying = true
-    for name in pairs(TWEAKS) do
-        local want = wanted(name)
-        total = total + 1
-        local tries = clutterOff() and CLUTTER_OFF[name]
-        if not tries then chosen[name] = nil end
-        if safe(GetCV, name) == nil then
-            missing = missing + 1
-        elseif tries then
-            chosen[name] = nil
-            for _, v in ipairs(tries) do
-                if trySet(name, v) and same(safe(GetCV, name), v) then chosen[name] = v break end
+    for name in pairs(ALL) do
+        if not managed(name) then
+            giveBack(name)
+        else
+            local want = wanted(name)
+            total = total + 1
+            if EXTRAS[name] ~= nil then rememberGameValue(name) end
+            local tries = clutterOff() and CLUTTER_OFF[name]
+            if not tries then chosen[name] = nil end
+            if safe(GetCV, name) == nil then
+                missing = missing + 1
+            elseif tries then
+                chosen[name] = nil
+                for _, v in ipairs(tries) do
+                    if trySet(name, v) and same(safe(GetCV, name), v) then chosen[name] = v break end
+                end
+                accepted[name] = safe(GetCV, name)
+                if chosen[name] ~= nil then ok = ok + 1 else clamped = clamped + 1 end
+            elseif trySet(name, want) then
+                local now = safe(GetCV, name)
+                accepted[name] = now
+                if same(now, want) then ok = ok + 1 else clamped = clamped + 1 end
             end
-            accepted[name] = safe(GetCV, name)
-            if chosen[name] ~= nil then ok = ok + 1 else clamped = clamped + 1 end
-        elseif trySet(name, want) then
-            local now = safe(GetCV, name)
-            accepted[name] = now
-            if same(now, want) then ok = ok + 1 else clamped = clamped + 1 end
         end
     end
     applying = false
@@ -154,29 +221,38 @@ local function reset()
         local def = safe(DefaultCV, name)
         if def ~= nil and trySet(name, def) then n = n + 1 end
     end
+    for name in pairs(EXTRAS) do -- back to the game's own values (its graphics menu), not the engine defaults
+        if db().gameValues[name] ~= nil then
+            total = total + 1
+            giveBack(name)
+            n = n + 1
+        end
+    end
     applying = false
     say(("%d/%d reset to defaults. Auto-reapply is off until /ftweaks or your next login."):format(n, total))
 end
 
 local function status()
-    local names = {}
-    for name in pairs(TWEAKS) do names[#names + 1] = name end
-    table.sort(names, function(a, b) return a:lower() < b:lower() end)
     say(("profile %s. requested / current / default (* = set in this profile)"):format(activeName()))
     local own = active().values
-    for _, name in ipairs(names) do
-        local want, now, def = wanted(name), safe(GetCV, name), safe(DefaultCV, name)
-        local flag
-        local tries = clutterOff() and CLUTTER_OFF[name]
-        if now == nil then flag = "|cffff5555does not exist|r"
-        elseif tries and chosen[name] == nil then
-            flag = ("|cffff5555the game kept none of %s|r"):format(table.concat(tries, ", "))
-        elseif same(now, want) then flag = tries and want ~= tries[1] and "|cff55ff55ok (lowest the game keeps)|r" or "|cff55ff55ok|r"
-        elseif accepted[name] ~= nil and same(now, accepted[name]) then flag = "|cffffaa00clamped by the game|r"
-        else flag = "|cffffaa00changed since last apply|r" end
-        print(("  %s%s: %s / %s / %s  %s"):format(name, own[name] ~= nil and "*" or "", tostring(want), now or "-",
-            def or "-", flag))
+    local left = {}
+    for _, name in ipairs(sortedNames()) do
+        if not managed(name) then left[#left + 1] = ("%s %s"):format(name, safe(GetCV, name) or "-")
+        else
+            local want, now, def = wanted(name), safe(GetCV, name), safe(DefaultCV, name)
+            local flag
+            local tries = clutterOff() and CLUTTER_OFF[name]
+            if now == nil then flag = "|cffff5555does not exist|r"
+            elseif tries and chosen[name] == nil then
+                flag = ("|cffff5555the game kept none of %s|r"):format(table.concat(tries, ", "))
+            elseif same(now, want) then flag = tries and want ~= tries[1] and "|cff55ff55ok (lowest the game keeps)|r" or "|cff55ff55ok|r"
+            elseif accepted[name] ~= nil and same(now, accepted[name]) then flag = "|cffffaa00clamped by the game|r"
+            else flag = "|cffffaa00changed since last apply|r" end
+            print(("  %s%s: %s / %s / %s  %s"):format(name, own[name] ~= nil and "*" or "", tostring(want), now or "-",
+                def or "-", flag))
+        end
     end
+    if #left > 0 then print("  Left to the game's graphics settings: " .. table.concat(left, ", ")) end
     print("  Ground clutter: " .. (clutterOff() and "off (/ftweaks clutter on for your values)" or "your values (/ftweaks clutter off for none)"))
     if not enabled then print("  Auto-reapply is off (after /ftweaks reset).") end
 end
@@ -201,9 +277,9 @@ end
 -- Reapply only if one of our CVars differs from what the game accepted last time.
 -- Our own SetCVar calls are ignored (applying flag) and leave nothing to fix, so this can't loop.
 local function changedSinceApply()
-    for name in pairs(TWEAKS) do
-        local now = safe(GetCV, name)
-        if now ~= nil and not same(now, accepted[name]) then return true end
+    for name in pairs(ALL) do
+        local now = managed(name) and safe(GetCV, name)
+        if now and not same(now, accepted[name]) then return true end
     end
 end
 
@@ -303,16 +379,19 @@ local function setValue(name, value)
     if value == nil then
         values[name] = nil
         run("quiet")
+        if TWEAKS[name] == nil then
+            return ("%s back to the game's own value (%s) in profile %s."):format(name, safe(GetCV, name) or "-", activeName())
+        end
         return ("%s back to the built-in %s in profile %s."):format(name, tostring(TWEAKS[name]), activeName())
     end
     local v = value
-    if type(TWEAKS[name]) == "number" then
+    if isNumber(name) then
         v = tonumber(value)
         if not v then return nil, name .. " takes a number." end
     else
         v = tostring(value)
     end
-    if same(v, TWEAKS[name]) then values[name] = nil else values[name] = v end
+    if TWEAKS[name] ~= nil and same(v, TWEAKS[name]) then values[name] = nil else values[name] = v end
     run("quiet")
     return ("%s = %s in profile %s.%s"):format(name, tostring(v), activeName(),
         clutterOff() and CLUTTER_OFF[name] and " Ground clutter is off, so this shows after /ftweaks clutter on." or "")
@@ -325,7 +404,13 @@ local function setClutterOff(off)
 end
 
 -- For the settings panel (Options.lua).
-ns.TWEAKS, ns.CLUTTER_OFF, ns.DEFAULT_PROFILE = TWEAKS, CLUTTER_OFF, DEFAULT_PROFILE
+ns.TWEAKS, ns.EXTRAS, ns.CLUTTER_OFF, ns.DEFAULT_PROFILE = TWEAKS, EXTRAS, CLUTTER_OFF, DEFAULT_PROFILE
+ns.managed = managed
+-- What a control shows: the profile's value, or the game's current one for an EXTRAS CVar the profile leaves alone.
+ns.shownValue = function(name)
+    if managed(name) then return profileValue(name) end
+    return safe(GetCV, name)
+end
 ns.say, ns.db, ns.activeName, ns.active = say, db, activeName, active
 ns.clutterOff, ns.profileValue, ns.profileNames = clutterOff, profileValue, profileNames
 ns.useProfile, ns.newProfile, ns.copyFrom, ns.deleteProfile = useProfile, newProfile, copyFrom, deleteProfile
@@ -367,9 +452,7 @@ local function setCommand(rest, unset)
     local cv, value = rest:match("^(%S*)%s*(.-)%s*$")
     local name = cv and canonical[cv:lower()]
     if not name then
-        local names = {}
-        for n in pairs(TWEAKS) do names[#names + 1] = n end
-        table.sort(names, function(a, b) return a:lower() < b:lower() end)
+        local names = sortedNames()
         say((unset and "usage: /ftweaks unset <cvar>" or "usage: /ftweaks set <cvar> <value>") .. ". CVars: "
             .. table.concat(names, ", "))
         return
