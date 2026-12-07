@@ -10,7 +10,7 @@ They aren't on CurseForge or Wago: download them from here. My published add-on,
 |---|---|---|
 | [jnxldrNoCityNames](jnxldrNoCityNames/) | Hides friendly player names (EllesmereUI nameplates included) while resting in cities and inns, and in chosen areas such as the Deeprun Tram; shows them everywhere else | `/nocitynames` |
 | [jnxldrQuietFishing](jnxldrQuietFishing/) | With a fishing pole in the main hand: Space casts and reels in, Shift+Space jumps, music off and effects up so the splash stands out. All undone when the pole comes off | `/qfish` |
-| [jnxldrForeverTweaks](jnxldrForeverTweaks/) | Applies a set of graphics, camera and screenshot CVars (denser, longer grass, further zoom, PNG screenshots) at login, and again after the graphics settings reset them; named profiles per character and a settings panel with sliders | `/ftweaks` |
+| [jnxldrForeverTweaks](jnxldrForeverTweaks/) | Applies a set of graphics, camera and screenshot CVars (denser, longer grass, further zoom, PNG screenshots) at login, and again after the graphics settings reset them; named profiles per character, a Max profile past the game's graphics menu, a settings panel with sliders and a minimap button | `/ftweaks` |
 | [jnxldrMouseoverMarkers](jnxldrMouseoverMarkers/) | F1-F6 put a target marker on the unit under the mouse, or on your target; press again to remove it. Works in combat | `/mmarkers` |
 
 Each folder's README explains the details and what to edit.
@@ -51,4 +51,4 @@ the code and the docs; I decided what to build, reviewed it and tested it in gam
 ## License
 
 [MIT](LICENSE) for the add-ons and tools in this repo. Patches under `patches/` change other people's add-ons: those stay
-under their authors' licences.
+under their authors' licences. Embedded libraries (jnxldrForeverTweaks `Libs/`) keep their own licences, listed in `Libs/LICENSES.txt`.

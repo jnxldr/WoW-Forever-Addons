@@ -68,7 +68,8 @@ local function say(msg) print("|cff66ccffjnxldrForeverTweaks|r: " .. msg) end
 -- ===== Saved data =====
 -- jnxldrForeverTweaksDB (account):       { version = 2, profiles = { [name] = { values = { [cvar] = value }, clutterOff = bool } },
 --                                          gameValues = { [extra cvar] = the game's value before a profile took it over },
---                                          maxCreated = true once the Max profile was made }
+--                                          maxCreated = true once the Max profile was made,
+--                                          minimap = { hide, minimapPos } (LibDBIcon) }
 -- jnxldrForeverTweaksCharDB (character): { profile = name }
 local function db()
     if type(jnxldrForeverTweaksDB) ~= "table" then jnxldrForeverTweaksDB = {} end
@@ -81,6 +82,7 @@ local function db()
     end
     if type(d.profiles[DEFAULT_PROFILE]) ~= "table" then d.profiles[DEFAULT_PROFILE] = {} end
     if type(d.gameValues) ~= "table" then d.gameValues = {} end
+    if type(d.minimap) ~= "table" then d.minimap = {} end -- LibDBIcon's table: position, hidden (Launcher.lua)
     if not d.maxCreated then -- once: a deleted Max stays deleted
         local taken = false
         for n in pairs(d.profiles) do if n:lower() == MAX_PROFILE:lower() then taken = true end end
@@ -472,6 +474,14 @@ SlashCmdList.FOREVERTWEAKS = function(msg)
     elseif cmd == "reset" then run("reset")
     elseif cmd == "options" or cmd == "config" or cmd == "settings" then
         if ns.OpenOptions then ns.OpenOptions() else say("no settings panel on this client.") end
+    elseif cmd == "minimap" then
+        if not ns.setMinimapShown then say("no minimap button on this client.") return end
+        local arg = rest:lower()
+        local show
+        if arg == "on" or arg == "show" then show = true
+        elseif arg == "off" or arg == "hide" then show = false
+        else show = not ns.minimapShown() end
+        say(ns.setMinimapShown(show))
     elseif cmd == "profile" or cmd == "profiles" then profileCommand(rest)
     elseif cmd == "set" then setCommand(rest, false)
     elseif cmd == "unset" then setCommand(rest, true)
@@ -483,5 +493,5 @@ SlashCmdList.FOREVERTWEAKS = function(msg)
             say(("ground clutter is %s in profile %s. Usage: /ftweaks clutter off | on"):format(
                 clutterOff() and "off" or "on (your values)", activeName()))
         end
-    else say("usage: /ftweaks [options | status | reset | clutter off|on | set <cvar> <value> | unset <cvar> | profile ...]") end
+    else say("usage: /ftweaks [options | minimap [on|off] | status | reset | clutter off|on | set <cvar> <value> | unset <cvar> | profile ...]") end
 end

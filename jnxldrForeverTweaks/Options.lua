@@ -296,6 +296,16 @@ local function Build()
     end
     y = y - 40
 
+    -- Minimap button
+    if ns.setMinimapShown then
+        local mm = Check({ "TOPLEFT", LABEL_X - 4, y }, function(on) Report(ns.setMinimapShown(on)) end)
+        local mmLabel = content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        mmLabel:SetPoint("LEFT", mm, "RIGHT", 2, 0)
+        mmLabel:SetText("Show minimap button (the add-on compartment entry stays either way)")
+        refreshers[#refreshers + 1] = function() mm:SetChecked(ns.minimapShown()) end
+        y = y - 30
+    end
+
     -- Ground clutter switch, then the rows
     local cb = Check({ "TOPLEFT", LABEL_X - 4, y }, function(on) Report(ns.setClutterOff(on)) end)
     local cbLabel = content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")

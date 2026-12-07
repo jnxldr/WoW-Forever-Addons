@@ -1,10 +1,20 @@
 ## Interface: 16001
 ## Title: jnxldrForeverTweaks
-## Notes: Reapplies your preferred graphics and screenshot CVars at login and after graphics settings change, with named profiles per character and a settings panel (Options > AddOns). /ftweaks
+## Notes: Reapplies your preferred graphics and screenshot CVars at login and after graphics settings change, with named profiles per character and a settings panel (Options > AddOns, minimap button). /ftweaks
 ## Author: jnxldr
 ## SavedVariables: jnxldrForeverTweaksDB
 ## SavedVariablesPerCharacter: jnxldrForeverTweaksCharDB
-## Version: 2.2.1
+## Version: 2.3.0
+## IconTexture: Interface\Icons\INV_Misc_Gear_01
+## AddonCompartmentFunc: jnxldrForeverTweaks_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: jnxldrForeverTweaks_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: jnxldrForeverTweaks_OnAddonCompartmentLeave
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 
 jnxldrForeverTweaks.lua
 Options.lua
+Launcher.lua

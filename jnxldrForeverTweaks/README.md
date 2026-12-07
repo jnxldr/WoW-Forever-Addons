@@ -55,7 +55,11 @@ of these, the add-on applies its value again and gives back the menu's new value
 4. Log in. The chat shows one line: `jnxldrForeverTweaks: profile Default: 9/9 applied`.
 
 ## Settings panel
-**Options > AddOns > jnxldrForeverTweaks** (or `/ftweaks options`):
+**Options > AddOns > jnxldrForeverTweaks**, `/ftweaks options`, or click the **minimap button** (a gear) or the add-on's entry in
+the add-on compartment (the list under the minimap's add-on button). A second click closes the settings again. The tooltip shows
+the profile this character uses. Drag the minimap button to move it; hide it with the panel's *Show minimap button* check box or
+`/ftweaks minimap off` (the compartment entry stays).
+- **Show minimap button:** see above.
 - **Profile:** which profile this character uses, **New** (a copy of the current one, then switches to it), **Delete** (this
   character and any that used it go back to Default; Default itself can't be deleted), **Copy values from** another profile.
 - **No ground clutter:** the same as `/ftweaks clutter off`. While it is ticked the three grass sliders are greyed out and their
@@ -78,6 +82,7 @@ when the settings close.
 |---|---|
 | `/ftweaks` | Applies all values again (and turns auto-reapply back on after a reset) |
 | `/ftweaks options` | Opens the settings panel |
+| `/ftweaks minimap [on\|off]` | Shows or hides the minimap button (no argument: switches it) |
 | `/ftweaks status` | Each CVar: requested / current / default, flagged *ok*, *clamped by the game*, *changed since last apply* or *does not exist* |
 | `/ftweaks reset` | Sets each built-in CVar back to the game default (Max CVars back to the game's own value) and turns auto-reapply off until `/ftweaks` or the next login |
 | `/ftweaks clutter off` | Ground clutter as low as the game allows (0 where it accepts it): `groundEffectDensity`, `groundEffectDist` and `groundEffectFade` instead of the profile's values. Saved in the profile |
@@ -130,4 +135,5 @@ The `.toc` says `## Interface: 16001`, the Forever interface number on 2026-11-0
 in game with `/dump select(4, GetBuildInfo())` and update the line. You can list several versions, e.g. `## Interface: 16001, 16002`.
 
 ## License
-MIT.
+MIT. The libraries in `Libs\` (LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0) keep their own licences:
+`Libs\LICENSES.txt`.
