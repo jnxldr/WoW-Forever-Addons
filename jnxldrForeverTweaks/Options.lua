@@ -17,16 +17,16 @@ local ROWS = {
     { head = "Screenshots" },
     { cvar = "screenshotFormat", label = "Format", kind = "choice", choices = { "jpeg", "png", "tga" } },
     { cvar = "screenshotQuality", label = "JPEG quality", min = 1, max = 10, step = 1 },
-    { head = "Past the game's graphics menu (the Max profile sets these)",
+    { head = "Past the game's graphics menu (Max profile; highest FPS cost first)",
       hint = "Unless the profile sets one, the game's own value stays (from its graphics settings). Reset gives it back." },
     { cvar = "lodObjectMinSize", label = "Smallest object drawn", min = 0, max = 50, step = 1 },
     { cvar = "lodObjectCullSize", label = "Object cull size", min = 0, max = 35, step = 1 },
-    { cvar = "lodObjectFadeScale", label = "Object fade distance", min = 50, max = 300, step = 10 },
-    { cvar = "doodadLodScale", label = "Small object detail distance", min = 50, max = 300, step = 10 },
-    { cvar = "wmoLodDist", label = "Building detail distance", min = 100, max = 1500, step = 50 },
-    { cvar = "terrainLodDist", label = "Terrain detail distance", min = 200, max = 1500, step = 50 },
-    { cvar = "horizonStart", label = "Horizon starts at", min = 1000, max = 10000, step = 250 },
     { cvar = "shadowTextureSize", label = "Shadow map size", kind = "choice", choices = { "1024", "2048", "4096" } },
+    { cvar = "horizonStart", label = "Horizon starts at", min = 1000, max = 10000, step = 250 },
+    { cvar = "terrainLodDist", label = "Terrain detail distance", min = 200, max = 1500, step = 50 },
+    { cvar = "wmoLodDist", label = "Building detail distance", min = 100, max = 1500, step = 50 },
+    { cvar = "doodadLodScale", label = "Small object detail distance", min = 50, max = 300, step = 10 },
+    { cvar = "lodObjectFadeScale", label = "Object fade distance", min = 50, max = 300, step = 10 },
 }
 local LABEL_X, CONTROL_X, CONTROL_W, ROW_H = 24, 220, 250, 40
 

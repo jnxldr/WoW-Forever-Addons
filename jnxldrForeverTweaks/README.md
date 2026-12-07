@@ -29,18 +29,19 @@ Some CVars go further than the highest options in the game's graphics menu. They
 profile that doesn't set them leave them to the game (its View Distance, Environment Detail and Shadow settings write them).
 The add-on creates one profile, **Max**, that sets them all (once; if you delete it, it stays deleted):
 
-| CVar | Max | Highest in the game's menu | Effect |
-|---|---|---|---|
-| lodObjectMinSize | 0 | 30 or less | Objects smaller than this aren't drawn |
-| lodObjectCullSize | 8 | 14 | Small objects are culled at range below this size |
-| lodObjectFadeScale | 200 | 150 | Objects fade out further away |
-| doodadLodScale | 200 | 150 | Small objects (doodads) stay detailed further out |
-| wmoLodDist | 800 | 400 | Buildings stay detailed further out |
-| terrainLodDist | 1000 | 650 | Terrain stays detailed further out |
-| horizonStart | 6000 | 4000 | Full-detail terrain before the low-detail horizon |
-| shadowTextureSize | 4096 | 2048 | Sharper shadows |
+| CVar | Max | Highest in the game's menu | Effect | FPS cost (estimate) |
+|---|---|---|---|---|
+| lodObjectMinSize | 0 | 30 or less | Objects smaller than this aren't drawn | High |
+| lodObjectCullSize | 8 | 14 | Small objects are culled at range below this size | High |
+| shadowTextureSize | 4096 | 2048 | Sharper shadows | Medium–high |
+| horizonStart | 6000 | 4000 | Full-detail terrain before the low-detail horizon | Medium |
+| terrainLodDist | 1000 | 650 | Terrain stays detailed further out | Medium |
+| wmoLodDist | 800 | 400 | Buildings stay detailed further out | Medium–low |
+| doodadLodScale | 200 | 150 | Small objects (doodads) stay detailed further out | Low–medium |
+| lodObjectFadeScale | 200 | 150 | Objects fade out further away | Low |
 
-These cost frame rate, mostly in cities and busy areas. The game may refuse or limit some of them: `/ftweaks status` shows
+They are listed by estimated frame-rate cost, highest first (not measured; it depends on your PC and the area). The
+first two add many more objects to draw, which WoW feels most in cities; the shadow map size costs the graphics card everywhere outdoors. The game may refuse or limit some of them: `/ftweaks status` shows
 *clamped by the game* for those. Use Max with `/ftweaks profile use Max` or the panel's profile list; any profile can set one
 of these with `/ftweaks set` or its slider. When the profile in use no longer sets one (another profile, **Reset**, `/ftweaks
 unset`), the add-on puts back the value the game had before. If you change the game's graphics menu while a profile holds one

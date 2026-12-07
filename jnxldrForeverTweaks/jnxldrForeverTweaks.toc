@@ -4,7 +4,7 @@
 ## Author: jnxldr
 ## SavedVariables: jnxldrForeverTweaksDB
 ## SavedVariablesPerCharacter: jnxldrForeverTweaksCharDB
-## Version: 2.2.0
+## Version: 2.2.1
 
 jnxldrForeverTweaks.lua
 Options.lua

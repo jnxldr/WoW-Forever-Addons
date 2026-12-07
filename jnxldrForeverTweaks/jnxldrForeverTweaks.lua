@@ -21,12 +21,12 @@ local TWEAKS = {
 local EXTRAS = {
     lodObjectMinSize   = 0,    -- objects smaller than this aren't drawn (the menu's highest Environment Detail leaves some out)
     lodObjectCullSize  = 8,    -- objects this small get culled at range (menu's highest: 14)
-    lodObjectFadeScale = 200,  -- objects fade out further away (menu's highest: 150)
-    doodadLodScale     = 200,  -- small objects (doodads) stay detailed further out (menu's highest: 150)
-    wmoLodDist         = 800,  -- buildings (WMOs) stay detailed further out (menu: 400)
-    terrainLodDist     = 1000, -- terrain stays detailed further out (menu's highest: 650)
-    horizonStart       = 6000, -- full-detail terrain before the low-detail horizon (menu's highest: 4000)
     shadowTextureSize  = 4096, -- sharper shadows (Ultra High shadows: 2048)
+    horizonStart       = 6000, -- full-detail terrain before the low-detail horizon (menu's highest: 4000)
+    terrainLodDist     = 1000, -- terrain stays detailed further out (menu's highest: 650)
+    wmoLodDist         = 800,  -- buildings (WMOs) stay detailed further out (menu: 400)
+    doodadLodScale     = 200,  -- small objects (doodads) stay detailed further out (menu's highest: 150)
+    lodObjectFadeScale = 200,  -- objects fade out further away (menu's highest: 150)
 }
 local MAX_PROFILE = "Max"
 
