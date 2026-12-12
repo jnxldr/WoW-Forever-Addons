@@ -9,6 +9,7 @@ They aren't on CurseForge or Wago: download them from here. My published add-on,
 | Add-on | What it does | Command |
 |---|---|---|
 | [jnxldrNoCityNames](jnxldrNoCityNames/) | Hides friendly player names (EllesmereUI nameplates included) while resting in cities and inns, and in chosen areas such as the Deeprun Tram; shows them everywhere else | `/nocitynames` |
+| [jnxldrCinematicNames](jnxldrCinematicNames/) | Hiding the UI with Alt+Z (Toggle User Interface) also turns every name above heads off; showing it again puts your own name settings back | `/cinames` |
 | [jnxldrQuietFishing](jnxldrQuietFishing/) | With a fishing pole in the main hand: Space casts and reels in, Shift+Space jumps, music off and effects up so the splash stands out. All undone when the pole comes off | `/qfish` |
 | [jnxldrForeverTweaks](jnxldrForeverTweaks/) | Applies a set of graphics, camera and screenshot CVars (denser, longer grass, further zoom, PNG screenshots) at login, and again after the graphics settings reset them; named profiles per character, a Max profile past the game's graphics menu, a settings panel with sliders and a minimap button | `/ftweaks` |
 | [jnxldrMouseoverMarkers](jnxldrMouseoverMarkers/) | F1-F6 put a target marker on the unit under the mouse, or on your target; press again to remove it. Works in combat | `/mmarkers` |
