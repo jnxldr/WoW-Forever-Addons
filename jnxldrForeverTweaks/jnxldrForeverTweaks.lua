@@ -30,6 +30,22 @@ local EXTRAS = {
 }
 local MAX_PROFILE = "Max"
 
+-- ===== NPC names (Options > Interface > Names > NPC Names). The game's dropdown only offers presets of these four
+-- switches; a profile can set each one on its own (e.g. quest + interactive without hostile). Like EXTRAS they have no
+-- built-in value: the game's setting stays unless the profile sets one, and is put back when it no longer does.
+-- The numbers are only the type marker (0/1 switches). =====
+local NPC_NAMES = {
+    UnitNameFriendlySpecialNPCName = 1, -- quest NPCs
+    UnitNameHostleNPC              = 1, -- hostile NPCs (the game's spelling)
+    UnitNameInteractiveNPC         = 1, -- NPCs you can talk to: vendors and the like
+    UnitNameNPC                    = 1, -- every NPC
+}
+
+-- CVars with no built-in value, left to the game unless the profile sets them.
+local OPTIONAL = {}
+for name, v in pairs(EXTRAS) do OPTIONAL[name] = v end
+for name, v in pairs(NPC_NAMES) do OPTIONAL[name] = v end
+
 -- Used instead of the profile's values while its ground clutter is off (/ftweaks clutter off).
 -- The game ignores a write below a CVar's minimum (the old value stays), so each list is tried from the left
 -- and the first value the game keeps is used. /ftweaks status shows which one that was.
@@ -52,8 +68,8 @@ local queued         -- action waiting for combat to end
 local timerPending = false
 local ALL = {} -- every CVar this add-on may touch
 for name in pairs(TWEAKS) do ALL[name] = true end
-for name in pairs(EXTRAS) do ALL[name] = true end
-local watched, canonical = {}, {} -- lower-case CVar name -> true / -> name as in TWEAKS or EXTRAS
+for name in pairs(OPTIONAL) do ALL[name] = true end
+local watched, canonical = {}, {} -- lower-case CVar name -> true / -> name as in TWEAKS or OPTIONAL
 for name in pairs(ALL) do watched[name:lower()] = true; canonical[name:lower()] = name end
 
 local function sortedNames()
@@ -67,7 +83,7 @@ local function say(msg) print("|cff66ccffjnxldrForeverTweaks|r: " .. msg) end
 
 -- ===== Saved data =====
 -- jnxldrForeverTweaksDB (account):       { version = 2, profiles = { [name] = { values = { [cvar] = value }, clutterOff = bool } },
---                                          gameValues = { [extra cvar] = the game's value before a profile took it over },
+--                                          gameValues = { [optional cvar] = the game's value before a profile took it over },
 --                                          maxCreated = true once the Max profile was made,
 --                                          minimap = { hide, minimapPos } (LibDBIcon) }
 -- jnxldrForeverTweaksCharDB (character): { profile = name }
@@ -122,12 +138,12 @@ local function active() return db().profiles[activeName()] end
 
 local function clutterOff() return active().clutterOff == true end
 
--- Whether the active profile sets this CVar (built-in ones always; an EXTRAS one only if the profile has a value).
+-- Whether the active profile sets this CVar (built-in ones always; an OPTIONAL one only if the profile has a value).
 local function managed(name) return TWEAKS[name] ~= nil or active().values[name] ~= nil end
 
-local function isNumber(name) return type(TWEAKS[name] or EXTRAS[name]) == "number" end
+local function isNumber(name) return type(TWEAKS[name] or OPTIONAL[name]) == "number" end
 
--- The profile's value for a CVar (its own, else the built-in one; nil for an EXTRAS CVar it doesn't set).
+-- The profile's value for a CVar (its own, else the built-in one; nil for an OPTIONAL CVar it doesn't set).
 local function profileValue(name)
     local v = active().values[name]
     if v == nil then return TWEAKS[name] end
@@ -158,7 +174,7 @@ local function trySet(name, value)
     return ok and res ~= false -- C_CVar.SetCVar returns false on failure; the old global returns nothing
 end
 
--- An EXTRAS CVar the active profile doesn't set: put back the game's value from before we took it over.
+-- An OPTIONAL CVar the active profile doesn't set: put back the game's value from before we took it over.
 local function giveBack(name)
     local d = db()
     local orig = d.gameValues[name]
@@ -167,8 +183,8 @@ local function giveBack(name)
     accepted[name] = nil
 end
 
--- Before writing an EXTRAS CVar: remember the game's value the first time, and again whenever the game changed it
--- since our last write (its graphics menu sets several of these), so giveBack restores the menu's current choice.
+-- Before writing an OPTIONAL CVar: remember the game's value the first time, and again whenever the game changed it
+-- since our last write (its graphics menu and NPC Names dropdown set these), so giveBack restores the menu's current choice.
 local function rememberGameValue(name)
     local d, now = db(), safe(GetCV, name)
     if now == nil then return end
@@ -186,7 +202,7 @@ local function apply()
         else
             local want = wanted(name)
             total = total + 1
-            if EXTRAS[name] ~= nil then rememberGameValue(name) end
+            if OPTIONAL[name] ~= nil then rememberGameValue(name) end
             local tries = clutterOff() and CLUTTER_OFF[name]
             if not tries then chosen[name] = nil end
             if safe(GetCV, name) == nil then
@@ -223,7 +239,7 @@ local function reset()
         local def = safe(DefaultCV, name)
         if def ~= nil and trySet(name, def) then n = n + 1 end
     end
-    for name in pairs(EXTRAS) do -- back to the game's own values (its graphics menu), not the engine defaults
+    for name in pairs(OPTIONAL) do -- back to the game's own values (its menus), not the engine defaults
         if db().gameValues[name] ~= nil then
             total = total + 1
             giveBack(name)
@@ -254,7 +270,7 @@ local function status()
                 def or "-", flag))
         end
     end
-    if #left > 0 then print("  Left to the game's graphics settings: " .. table.concat(left, ", ")) end
+    if #left > 0 then print("  Left to the game's own settings: " .. table.concat(left, ", ")) end
     print("  Ground clutter: " .. (clutterOff() and "off (/ftweaks clutter on for your values)" or "your values (/ftweaks clutter off for none)"))
     if not enabled then print("  Auto-reapply is off (after /ftweaks reset).") end
 end
@@ -290,6 +306,9 @@ local function scheduleReapply()
     timerPending = true
     C_Timer.After(1, function() -- let the client finish applying the slider/preset first
         timerPending = false
+        -- UI hidden (Alt+Z): leave everything alone. jnxldrCinematicNames turns the NPC names off then and puts
+        -- them back when the UI returns; reapplying here would bring them back mid-run.
+        if UIParent and not UIParent:IsShown() then return end
         if enabled and changedSinceApply() then run("auto") end
     end)
 end
@@ -407,8 +426,9 @@ end
 
 -- For the settings panel (Options.lua).
 ns.TWEAKS, ns.EXTRAS, ns.CLUTTER_OFF, ns.DEFAULT_PROFILE = TWEAKS, EXTRAS, CLUTTER_OFF, DEFAULT_PROFILE
+ns.NPC_NAMES = NPC_NAMES
 ns.managed = managed
--- What a control shows: the profile's value, or the game's current one for an EXTRAS CVar the profile leaves alone.
+-- What a control shows: the profile's value, or the game's current one for an OPTIONAL CVar the profile leaves alone.
 ns.shownValue = function(name)
     if managed(name) then return profileValue(name) end
     return safe(GetCV, name)

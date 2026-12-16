@@ -17,6 +17,12 @@ local ROWS = {
     { head = "Screenshots" },
     { cvar = "screenshotFormat", label = "Format", kind = "choice", choices = { "jpeg", "png", "tga" } },
     { cvar = "screenshotQuality", label = "JPEG quality", min = 1, max = 10, step = 1 },
+    { head = "NPC names", keep = { "UnitNameFriendlySpecialNPCName", "UnitNameInteractiveNPC", "UnitNameHostleNPC", "UnitNameNPC" },
+      hint = "Any mix (the game's NPC Names list only has presets). Unless the profile sets one, the game's setting stays." },
+    { cvar = "UnitNameFriendlySpecialNPCName", label = "Quest NPCs", kind = "check" },
+    { cvar = "UnitNameInteractiveNPC", label = "Interactive NPCs (vendors etc.)", kind = "check" },
+    { cvar = "UnitNameHostleNPC", label = "Hostile NPCs", kind = "check" },
+    { cvar = "UnitNameNPC", label = "All NPCs", kind = "check" },
     { head = "Past the game's graphics menu (Max profile; highest FPS cost first)",
       hint = "Unless the profile sets one, the game's own value stays (from its graphics settings). Reset gives it back." },
     { cvar = "lodObjectMinSize", label = "Smallest object drawn", min = 0, max = 50, step = 1 },
@@ -133,7 +139,7 @@ StaticPopupDialogs.JNXLDRFOREVERTWEAKS_NEW = {
 }
 
 StaticPopupDialogs.JNXLDRFOREVERTWEAKS_COPY = {
-    text = "Copy profile %s into %s? This replaces all values of %s.",
+    text = "Copy profile %s into %s? This replaces all of its values.", -- StaticPopup fills two %s only
     button1 = ACCEPT,
     button2 = CANCEL,
     OnAccept = function(_, name) Report(ns.copyFrom(name)) end,
@@ -180,7 +186,7 @@ local function AddRow(row, y)
     reset:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         if ns.TWEAKS[row.cvar] == nil then
-            GameTooltip:SetText("Back to the game's own value (its graphics settings)", 1, 1, 1)
+            GameTooltip:SetText("Back to the game's own value (its own settings)", 1, 1, 1)
         else
             GameTooltip:SetText(("Back to the built-in %s"):format(Show(ns.TWEAKS[row.cvar], row.decimals)), 1, 1, 1)
         end
@@ -319,6 +325,22 @@ local function Build()
             local h = content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
             h:SetPoint("TOPLEFT", 16, y - 6)
             h:SetText(row.head)
+            if row.keep then
+                -- Save the game's current values of this section into the profile in one go.
+                local keep = Button("Save current to profile", 170, { "TOPLEFT", CONTROL_X, y - 1 }, function()
+                    for _, cvar in ipairs(row.keep) do
+                        local now = ns.current(cvar)
+                        if now ~= nil then ns.setValue(cvar, now) end
+                    end
+                    ns.say(("NPC names saved in profile %s."):format(ns.activeName()))
+                end)
+                keep:SetScript("OnEnter", function(self)
+                    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                    GameTooltip:SetText("Store the NPC names the game shows now in this profile", 1, 1, 1)
+                    GameTooltip:Show()
+                end)
+                keep:SetScript("OnLeave", GameTooltip_Hide)
+            end
             y = y - 30
             if row.hint then
                 Hint(row.hint, { "TOPLEFT", LABEL_X, y + 2 })
@@ -333,7 +355,7 @@ local function Build()
     y = y - 8
     Hint("The game's own Ground Clutter slider (Graphics) changes the grass while these settings are open; your values\n"
         .. "come back when the settings close. The same goes for the View Distance and Environment Detail sliders and the\n"
-        .. "values past the menu. /ftweaks status lists requested / current / game default.",
+        .. "values past the menu, and the NPC Names list. /ftweaks status lists requested / current / game default.",
         { "TOPLEFT", LABEL_X, y })
     content:SetHeight(-y + 50)
 end

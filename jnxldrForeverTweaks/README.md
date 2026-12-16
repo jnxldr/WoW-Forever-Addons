@@ -18,7 +18,7 @@ Built-in values (a new profile starts with these):
 | screenshotFormat | png | Lossless screenshots (default jpeg). If `/ftweaks status` says the game rejected it, use `tga` (also lossless, larger files) |
 | screenshotQuality | 10 | JPEG quality, 1-10 (default 3). Only matters if the format is jpeg |
 
-The add-on touches no CVar outside this table and the Max table below. With `/ftweaks clutter off`, the three `groundEffect*` CVars are set as low
+The add-on touches no CVar outside this table, the Max table and the NPC names table below. With `/ftweaks clutter off`, the three `groundEffect*` CVars are set as low
 as the game allows instead: the game ignores a value below its minimum (the old value stays), so the add-on tries 0 first, then
 a few low values up to the engine defaults (density 16, distance and fade 70), and keeps the first one the game accepts.
 `/ftweaks status` shows which value that was (*ok (lowest the game keeps)*), or *the game kept none of …*. The Ground Clutter
@@ -47,6 +47,27 @@ of these with `/ftweaks set` or its slider. When the profile in use no longer se
 unset`), the add-on puts back the value the game had before. If you change the game's graphics menu while a profile holds one
 of these, the add-on applies its value again and gives back the menu's new value later.
 
+## NPC names
+The game's **NPC Names** list (Options > Interface > Names) only offers presets: Quest; Hostile and Quest; Hostile, Quest and
+Interactive; All; None. Underneath, it writes four separate switches, and the game shows any mix of them, for example quest and
+interactive NPCs (vendors) without hostile mobs. A profile can set each one:
+
+| CVar | Panel row | Shows the names of |
+|---|---|---|
+| UnitNameFriendlySpecialNPCName | Quest NPCs | NPCs with a quest for you |
+| UnitNameInteractiveNPC | Interactive NPCs (vendors etc.) | NPCs you can talk to |
+| UnitNameHostleNPC | Hostile NPCs | Hostile mobs (the game spells it *Hostle*) |
+| UnitNameNPC | All NPCs | Every NPC |
+
+Like the Max CVars they have **no built-in value**: a profile that doesn't set them leaves the game's own setting alone, and
+when the profile in use stops setting one, the game's value from before comes back. Tick or untick a box to set it in the
+profile, or click **Save current to profile** to store all four as the game shows them now. With a mix the game's list has no
+entry for, it shows its nearest preset; picking an entry there changes the names until the settings close, then the
+profile's values come back. `/ftweaks set UnitNameHostleNPC 0` works too.
+
+While the UI is hidden (Alt+Z) the add-on doesn't reapply anything, so an add-on that turns names off for screenshots
+(e.g. [jnxldrCinematicNames](../jnxldrCinematicNames/)) isn't undone.
+
 ## Install
 1. Close the game, or plan to `/reload` after copying.
 2. Copy the whole `jnxldrForeverTweaks` folder into `<WoW install>\_forever_\Interface\AddOns\`, for example
@@ -70,6 +91,8 @@ the profile this character uses. Drag the minimap button to move it; hide it wit
 
 Slider ranges: grass density 16-256, distance 70-500 (the game ignores lower values; *No ground clutter* goes lower), fade
 0-500, weather 0-3, camera distance 1-4, zoom speed 1-50, JPEG quality 1-10. `/ftweaks set` takes values outside them.
+
+**NPC names** has a check box per switch and a **Save current to profile** button (see *NPC names* above).
 
 **Past the game's graphics menu** has a row for each Max CVar. A row the profile doesn't set shows the game's own value
 (note *game's own value*); moving its slider makes the profile set it, and **Reset** gives it back to the game.
