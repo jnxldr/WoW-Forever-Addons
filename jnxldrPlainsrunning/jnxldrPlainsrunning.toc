@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: jnxldrPlainsrunning
+## Notes: Switch the Tauren racial Plainsrunning on or off: while off, its movement speed buff is removed as soon as it appears (outside combat). Minimap button, key binding, /plains
+## Author: jnxldr
+## Version: 1.0.0
+## SavedVariables: jnxldrPlainsrunningDB
+## IconTexture: Interface\Icons\Achievement_Zone_Barrens_01
+## AddonCompartmentFunc: jnxldrPlainsrunning_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: jnxldrPlainsrunning_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: jnxldrPlainsrunning_OnAddonCompartmentLeave
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+
+jnxldrPlainsrunning.lua

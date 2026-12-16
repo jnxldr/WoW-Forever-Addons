@@ -1,0 +1,3 @@
+<Bindings>
+	<Binding name="JNXLDRPLAINSRUNNING_TOGGLE" header="JNXLDRPLAINSRUNNING" category="ADDONS">jnxldrPlainsrunning_Toggle()</Binding>
+</Bindings>
