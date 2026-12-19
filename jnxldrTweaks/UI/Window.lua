@@ -63,7 +63,7 @@ local function BuildGeneral(page)
         .. "(the button under the minimap) stays either way.")
     page:Header("Commands")
     page:Text("/jt opens this window. /jt <feature> <command> runs a feature's command, /jt list shows every feature. "
-        .. "The commands of the old separate add-ons (/bandage, /cinames, ...) still work.")
+        .. "/jt <feature> on | off switches a feature for this character.")
 end
 
 local function BuildFeature(page, key)

@@ -95,7 +95,7 @@ end
 
 local function showTooltip(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:SetText("Trash button")
+    GameTooltip:SetText("Trash Button")
     local first = items[1]
     if first then
         GameTooltip:AddLine("Shift-click to destroy:", 1, 0.82, 0)
@@ -191,7 +191,7 @@ local function skipFirst()
     local it = items[1]
     if not it then return end
     chardb().skip[it.itemID] = true
-    say("skipping " .. (it.link or grey(it.name)) .. " on this character. Unskip it in /jt or /trash unskip "
+    say("skipping " .. (it.link or grey(it.name)) .. " on this character. Unskip it in /jt or /jt trash unskip "
         .. it.itemID .. ".")
     refresh()
 end
@@ -308,11 +308,10 @@ local function nextLine()
 end
 
 ns.RegisterFeature(KEY, {
-    title = "Trash button",
+    title = "Trash Button",
     description = "One movable button showing the cheapest grey item in your bags (stack x vendor price). "
         .. "Shift-click destroys it, right-click skips it on this character, Ctrl+right-click clears the skips.",
     defaults = { account = {}, char = { skip = {} } },
-    slash = { "trash" },
     migrate = {
         addon = "jnxldrTrash",
         account = "jnxldrTrashDB",
@@ -349,7 +348,7 @@ ns.RegisterFeature(KEY, {
             say("button shown.")
         elseif cmd == "hide" then
             setShown(false)
-            say("button hidden; /trash show brings it back.")
+            say("button hidden; /jt trash show brings it back.")
         elseif cmd == "reset" then
             reset()
             say("button back in its default place.")
@@ -364,19 +363,19 @@ ns.RegisterFeature(KEY, {
             if arg == "all" then
                 clearSkips()
             elseif not unskip(tonumber(arg)) then
-                say("usage: /trash unskip <item ID>|all (IDs from /trash skips)")
+                say("usage: /jt trash unskip <item ID>|all (IDs from /jt trash skips)")
             end
         elseif cmd == "" or cmd == "status" then
             say(statusLine() .. "; button " .. (db().hidden and "hidden" or "shown") .. ".")
             if items[1] then say(nextLine()) end
         else
-            say("/trash [status] | show | hide | reset | skips | unskip <id>|all")
+            say("/jt trash [status] | show | hide | reset | skips | unskip <id>|all")
         end
     end,
     BuildPage = function(page)
         page:Header("Button")
         page:Check("Show the button", function() return not db().hidden end, setShown,
-            "Hidden, the feature stays on: /trash show or this box brings the button back.")
+            "Hidden, the feature stays on: /jt trash show or this box brings the button back.")
         page:Buttons({ { "Reset position", reset, "Back to the centre of the screen (and shown)." } })
         page:Header("In your bags")
         page:Status(function()

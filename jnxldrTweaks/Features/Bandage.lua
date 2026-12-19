@@ -160,11 +160,10 @@ local EVENTS = { "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "SKILL_LINES_CHA
                  "UPDATE_MACROS", "PLAYER_REGEN_ENABLED" }
 
 ns.RegisterFeature(KEY, {
-    title = "Bandage macro",
+    title = "Best Bandage",
     description = "One macro, jnxldrBandage, that always uses the best bandage in your bags that your First Aid "
         .. "skill and level allow. Its icon and count follow your bags. Rewritten after combat if your bags change "
         .. "during a fight.",
-    slash = { "bandage" },
     migrate = { addon = "jnxldrBandage" },
     OnEnable = function()
         for _, e in ipairs(EVENTS) do f:RegisterEvent(e) end
@@ -185,8 +184,8 @@ ns.RegisterFeature(KEY, {
         elseif msg == "" or msg == "status" then
             for _, line in ipairs(statusLines()) do say(line) end
         else
-            say("/bandage create - make the macro (or pick it up again) and put it on your cursor")
-            say("/bandage status - First Aid skill, the bandage it uses, your bandages and the macro")
+            say("/jt bandage create - make the macro (or pick it up again) and put it on your cursor")
+            say("/jt bandage status - First Aid skill, the bandage it uses, your bandages and the macro")
         end
     end,
     BuildPage = function(page)

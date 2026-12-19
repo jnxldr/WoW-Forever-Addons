@@ -7,18 +7,18 @@ They aren't on CurseForge or Wago: download them from here. My published add-on,
 ## jnxldrTweaks
 
 [jnxldrTweaks](jnxldrTweaks/) is one add-on with one settings window (`/jt`) for a set of small tweaks, each switchable
-per character:
+per character; `/jt <feature> on` / `off` switches one:
 
 | Feature | What it does | Command |
 |---|---|---|
-| Bandage macro | One macro that always uses the best bandage in your bags your First Aid skill allows | `/bandage` |
-| City names | Hides friendly player names while resting in cities and inns (and in areas you add), shows them everywhere else | `/nocitynames` |
-| Cinematic names | Alt+Z also hides every name above heads; your settings come back with the UI | `/cinames` |
-| Trash button | A movable button for the cheapest grey item in your bags: Shift-click destroys it, right-click skips it | `/trash` |
-| Quiet fishing | With a pole equipped: Space casts and reels in, Shift+Space jumps, music off so the splash stands out | `/qfish` |
-| Plainsrunning | Tauren: switch the racial's speed buff on or off | `/plains` |
-| Markers | Keys that mark the unit under the mouse (else your target); press again to remove. Works in combat | `/mmarkers` |
-| Graphics | Graphics, camera and screenshot CVars from a profile per character, kept after the game's settings reset them | `/ftweaks` |
+| Best Bandage | One macro that always uses the best bandage in your bags your First Aid skill allows | `/jt bandage` |
+| Hide Names in Cities | Hides friendly player names while resting in cities and inns (and in areas you add), shows them everywhere else | `/jt citynames` |
+| No Names with Alt+Z | Alt+Z also hides every name above heads; your settings come back with the UI | `/jt cinematic` |
+| Trash Button | A movable button for the cheapest grey item in your bags: Shift-click destroys it, right-click skips it | `/jt trash` |
+| Spacebar Fishing | With a pole equipped: Space casts and reels in, Shift+Space jumps, music off so the splash stands out | `/jt fishing` |
+| Plainsrunning Switch | Tauren: switch the racial's speed buff on or off | `/jt plainsrunning` |
+| Mouseover Markers | Keys that mark the unit under the mouse (else your target); press again to remove. Works in combat | `/jt markers` |
+| Graphics Profiles | Graphics, camera and screenshot CVars from a profile per character, kept after the game's settings reset them | `/jt graphics` |
 
 Its [README](jnxldrTweaks/README.md) covers install, the settings window and every command.
 

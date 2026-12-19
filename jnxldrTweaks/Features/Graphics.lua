@@ -1,10 +1,10 @@
 -- Graphics (was jnxldrForeverTweaks 2.5.0): reapplies your graphics and screenshot CVars at login and after the
 -- graphics settings change. Values come from named profiles (account-wide); each character picks one. A profile stores
--- only the values you changed with /ftweaks set or the feature's page (GraphicsOptions.lua); everything else comes
+-- only the values you changed with /jt graphics set or the feature's page (GraphicsOptions.lua); everything else comes
 -- from the built-in values below.
 --
 -- Switching the feature off stops reapplying and gives the past-the-menu and NPC-name CVars back to the game's own
--- values; the built-in ones stay as they are until the game's settings change them (/ftweaks reset puts them back
+-- values; the built-in ones stay as they are until the game's settings change them (/jt graphics reset puts them back
 -- to the engine defaults while the feature is on).
 local _, ns = ...
 local KEY = "graphics"
@@ -87,9 +87,9 @@ local OPTIONAL = {}
 for name, v in pairs(EXTRAS) do OPTIONAL[name] = v end
 for name, v in pairs(NPC_NAMES) do OPTIONAL[name] = v end
 
--- Used instead of the profile's values while its ground clutter is off (/ftweaks clutter off).
+-- Used instead of the profile's values while its ground clutter is off (/jt graphics clutter off).
 -- The game ignores a write below a CVar's minimum (the old value stays), so each list is tried from the left
--- and the first value the game keeps is used. /ftweaks status shows which one that was.
+-- and the first value the game keeps is used. /jt graphics status shows which one that was.
 local CLUTTER_OFF = {
     groundEffectDensity = { 0, 1, 2, 4, 8, 12, 16 },
     groundEffectDist    = { 0, 1, 2, 5, 10, 20, 40, 70 },
@@ -103,7 +103,7 @@ local C = C_CVar or {}
 local SetCV, GetCV, DefaultCV = C.SetCVar or SetCVar, C.GetCVar or GetCVar, C.GetCVarDefault or GetCVarDefault
 
 local accepted = {}  -- what the game reported right after our last apply (clamped values show here)
-local enabled = true -- false after /ftweaks reset: no auto-reapply until /ftweaks or next login
+local enabled = true -- false after /jt graphics reset: no auto-reapply until /jt graphics or next login
 local applying = false
 local queued         -- action waiting for combat to end
 local timerPending = false
@@ -132,7 +132,7 @@ local function db()
     if type(d.profiles) ~= "table" then d.profiles = {} end
     if d.version ~= 2 then
         -- 1.2.x kept one account-wide clutter switch. It is dropped: Default starts with
-        -- ground clutter on (the built-in values); turn it off per profile with /ftweaks clutter off.
+        -- ground clutter on (the built-in values); turn it off per profile with /jt graphics clutter off.
         d.clutterOff, d.version = nil, 2
     end
     if type(d.profiles[DEFAULT_PROFILE]) ~= "table" then d.profiles[DEFAULT_PROFILE] = {} end
@@ -268,7 +268,7 @@ local function apply()
     local s = ("profile %s: %d/%d applied"):format(activeName(), ok, total)
     if ok < total then
         local failed = total - ok - clamped - missing
-        s = s .. (" (%d clamped, %d missing, %d failed) - /ftweaks status"):format(clamped, missing, failed)
+        s = s .. (" (%d clamped, %d missing, %d failed) - /jt graphics status"):format(clamped, missing, failed)
     end
     return s
 end
@@ -290,7 +290,7 @@ local function reset()
         end
     end
     applying = false
-    say(("%d/%d reset to defaults. Auto-reapply is off until /ftweaks or your next login."):format(n, total))
+    say(("%d/%d reset to defaults. Auto-reapply is off until /jt graphics or your next login."):format(n, total))
 end
 
 local function status()
@@ -314,8 +314,8 @@ local function status()
         end
     end
     if #left > 0 then print("  Left to the game's own settings: " .. table.concat(left, ", ")) end
-    print("  Ground clutter: " .. (clutterOff() and "off (/ftweaks clutter on for your values)" or "your values (/ftweaks clutter off for none)"))
-    if not enabled then print("  Auto-reapply is off (after /ftweaks reset).") end
+    print("  Ground clutter: " .. (clutterOff() and "off (/jt graphics clutter on for your values)" or "your values (/jt graphics clutter off for none)"))
+    if not enabled then print("  Auto-reapply is off (after /jt graphics reset).") end
 end
 
 -- action: "login" / "apply" (print result), "quiet" (apply silently, auto-reapply back on: the settings panel),
@@ -400,7 +400,7 @@ end
 
 local function useProfile(name)
     local found = findProfile(name)
-    if not found then return nil, ("no profile '%s'. /ftweaks profile new %s creates it."):format(name, name) end
+    if not found then return nil, ("no profile '%s'. /jt graphics profile new %s creates it."):format(name, name) end
     charDB().profile = found
     run("quiet")
     return "this character now uses profile " .. found .. "."
@@ -463,7 +463,7 @@ local function setValue(name, value)
     if TWEAKS[name] ~= nil and same(v, TWEAKS[name]) then values[name] = nil else values[name] = v end
     run("quiet")
     return ("%s = %s in profile %s.%s"):format(name, tostring(v), activeName(),
-        clutterOff() and CLUTTER_OFF[name] and " Ground clutter is off, so this shows after /ftweaks clutter on." or "")
+        clutterOff() and CLUTTER_OFF[name] and " Ground clutter is off, so this shows after /jt graphics clutter on." or "")
 end
 
 local function setClutterOff(off)
@@ -501,7 +501,7 @@ local function listProfiles()
         print(("  %s%s: %d own value%s%s"):format(n, n == activeName() and " (this character)" or "", count,
             count == 1 and "" or "s", p.clutterOff and ", ground clutter off" or ""))
     end
-    print("  /ftweaks profile use|new|copy|delete <name>")
+    print("  /jt graphics profile use|new|copy|delete <name>")
 end
 
 local function profileCommand(rest)
@@ -510,12 +510,12 @@ local function profileCommand(rest)
     if sub == "" or sub == "list" then listProfiles()
     elseif sub == "use" then report(useProfile(name))
     elseif sub == "new" then
-        if name == "" then say("usage: /ftweaks profile new <name>") return end
+        if name == "" then say("usage: /jt graphics profile new <name>") return end
         report(newProfile(name))
     elseif sub == "copy" then report(copyFrom(name))
     elseif sub == "delete" then report(deleteProfile(name, false))
     else
-        say("usage: /ftweaks profile [list | use <name> | new <name> | copy <name> | delete <name>]")
+        say("usage: /jt graphics profile [list | use <name> | new <name> | copy <name> | delete <name>]")
     end
 end
 
@@ -524,12 +524,12 @@ local function setCommand(rest, unset)
     local name = cv and canonical[cv:lower()]
     if not name then
         local names = sortedNames()
-        say((unset and "usage: /ftweaks unset <cvar>" or "usage: /ftweaks set <cvar> <value>") .. ". CVars: "
+        say((unset and "usage: /jt graphics unset <cvar>" or "usage: /jt graphics set <cvar> <value>") .. ". CVars: "
             .. table.concat(names, ", "))
         return
     end
     if unset then return report(setValue(name, nil)) end
-    if value == "" then say("usage: /ftweaks set " .. name .. " <value>") return end
+    if value == "" then say("usage: /jt graphics set " .. name .. " <value>") return end
     report(setValue(name, value))
 end
 
@@ -550,18 +550,17 @@ local function command(msg)
         if arg == "off" or arg == "0" or arg == "on" then
             say(setClutterOff(arg ~= "on"))
         else
-            say(("ground clutter is %s in profile %s. Usage: /ftweaks clutter off | on"):format(
+            say(("ground clutter is %s in profile %s. Usage: /jt graphics clutter off | on"):format(
                 clutterOff() and "off" or "on (your values)", activeName()))
         end
-    else say("usage: /ftweaks [options | status | reset | clutter off|on | set <cvar> <value> | unset <cvar> | profile ...]") end
+    else say("usage: /jt graphics [options | status | reset | clutter off|on | set <cvar> <value> | unset <cvar> | profile ...]") end
 end
 
 ns.RegisterFeature(KEY, {
-    title = "Graphics",
+    title = "Graphics Profiles",
     description = "Your graphics, camera, screenshot and NPC-name settings in named profiles, applied at login and "
         .. "again whenever the game's settings change them. Profiles are shared by the account; each character picks one.",
     defaults = { account = {}, char = {} },
-    slash = { "ftweaks" },
     migrate = {
         addon = "jnxldrForeverTweaks",
         account = "jnxldrForeverTweaksDB",

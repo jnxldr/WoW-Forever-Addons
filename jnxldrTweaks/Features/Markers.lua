@@ -129,12 +129,11 @@ f:SetScript("OnEvent", function(_, event, arg1)
 end)
 
 ns.RegisterFeature(KEY, {
-    title = "Markers",
+    title = "Mouseover Markers",
     description = "Keys that put a target marker on the unit under the mouse, else on your target; pressing the key "
         .. "again on the same unit removes it. Works in combat.",
     defaults = { account = { keys = defaults() } },
     secure = true, -- secure buttons and override bindings: on/off waits for the end of combat
-    slash = { "mmarkers" },
     migrate = {
         addon = "jnxldrMouseoverMarkers",
         account = "jnxldrMouseoverMarkersDB",
@@ -184,7 +183,7 @@ ns.RegisterFeature(KEY, {
         elseif msg == "" then
             ns.OpenWindow(KEY)
         else
-            say("/mmarkers = key settings, /mmarkers status = list the keys, /mmarkers reset = back to F1-F6.")
+            say("/jt markers = key settings, /jt markers status = list the keys, /jt markers reset = back to F1-F6.")
         end
     end,
     BuildPage = function(page)

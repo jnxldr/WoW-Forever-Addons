@@ -10,7 +10,7 @@
 --   UnitNameFriendlyMinionName          the game's own minion name above the head
 --   nameplateShowFriendlyPlayerMinions  minion nameplates (nameplateShowFriendlyMinions on other clients)
 --
--- Switching the feature off shows names again (as /nocitynames off did); it now stays off for the character until
+-- Switching the feature off shows names again (as /jt citynames off did); it now stays off for the character until
 -- switched on, instead of until the next login.
 local _, ns = ...
 local KEY = "citynames"
@@ -83,7 +83,7 @@ local function setOne(name, value)
         refused[name] = nil
         return true
     end
-    if not refused[name] then say(("the game refused %s = %s. /nocitynames status"):format(name, value)) end
+    if not refused[name] then say(("the game refused %s = %s. /jt citynames status"):format(name, value)) end
     refused[name] = true
     return false
 end
@@ -241,13 +241,12 @@ local function cvarLines()
 end
 
 ns.RegisterFeature(KEY, {
-    title = "City names",
+    title = "Hide Names in Cities",
     description = "Friendly player names (and their pets' and totems') go off while you rest in a city or inn and in "
         .. "the areas listed below, and come back everywhere else, dungeons and raids included. EllesmereUI's styled "
         .. "names follow, as they are friendly nameplates.",
     defaults = { account = { maps = {}, instances = {}, minions = true, minionsSaved = {} } },
     secure = true, -- nameplate CVars can't change in combat: on/off waits for the end of combat
-    slash = { "nocitynames" },
     migrate = {
         addon = "jnxldrNoCityNames",
         account = "jnxldrNoCityNamesDB",
@@ -279,7 +278,7 @@ ns.RegisterFeature(KEY, {
                 setMinions(arg == "on")
             else
                 say("minion names are " .. (db().minions and "switched with player names" or "left alone")
-                    .. ". /nocitynames minions on | off")
+                    .. ". /jt citynames minions on | off")
             end
         elseif cmd == "add" then addHere()
         elseif cmd == "remove" then removeHere()
@@ -289,9 +288,9 @@ ns.RegisterFeature(KEY, {
         elseif cmd == "status" or cmd == "" then
             say(hereLine())
             for _, line in ipairs(cvarLines()) do print(line) end
-            print("  minion names: " .. (db().minions and "switched" or "left alone (/nocitynames minions on)"))
+            print("  minion names: " .. (db().minions and "switched" or "left alone (/jt citynames minions on)"))
         else
-            say("/nocitynames status | add | remove | list | minions on|off | on | off")
+            say("/jt citynames status | add | remove | list | minions on|off | on | off")
         end
     end,
     BuildPage = function(page)

@@ -12,8 +12,7 @@
 --   secure       true = OnEnable/OnDisable wait for the end of combat
 --   BuildPage    function(page): adds the feature's own controls to its page (UI\Widgets.lua)
 --   Status       function(): one line for the window's sidebar tooltip and /jt list
---   slash        { "bandage", ... }: old slash commands kept as aliases; Command(msg) handles them and /jt <key> <msg>
---   Command      function(msg)
+--   Command      function(msg): /jt <key> <msg> (on|off excepted: they switch the feature)
 --   migrate      import from the add-on this feature replaces (Core\Migration.lua)
 local addonName, ns = ...
 

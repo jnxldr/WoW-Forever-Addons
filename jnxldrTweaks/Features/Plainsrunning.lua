@@ -8,7 +8,7 @@
 --
 -- Two switches: the feature (on = this add-on looks after Plainsrunning on this character) and Plainsrunning itself
 -- (db.on: kept, or removed whenever it appears). The second is the one you flip in play: key binding, the wrench's
--- right-click menu, /plains. Its own minimap button and compartment entry are gone; the jnxldrTweaks ones have it.
+-- right-click menu, /jt plainsrunning toggle | keep | remove. Its own minimap button and compartment entry are gone; the jnxldrTweaks ones have it.
 local addonName, ns = ...
 local KEY = "plainsrunning"
 
@@ -276,15 +276,13 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2)
 end)
 
 ns.RegisterFeature(KEY, {
-    title = "Plainsrunning",
+    title = "Plainsrunning Switch",
     description = "Switch the Tauren racial Plainsrunning on or off. While off, its movement speed buff is removed "
         .. "as soon as it appears (outside combat). Switch it with a key binding, the minimap button's right-click "
-        .. "menu or /plains.",
+        .. "menu or /jt plainsrunning keep | remove.",
     available = isTauren,
     unavailableText = "This character has no Plainsrunning (Tauren only).",
     defaults = { account = { on = false, box = "brief" } }, -- a new install starts with Plainsrunning OFF
-    slash = { "plains" },
-    aliasOnOff = true, -- /plains on|off = Plainsrunning itself, as before
     migrate = {
         addon = "jnxldrPlainsrunning",
         account = "jnxldrPlainsrunningDB",
@@ -321,11 +319,14 @@ ns.RegisterFeature(KEY, {
     end,
     Command = function(msg)
         local cmd, arg = strtrim(msg or ""):lower():match("^(%S*)%s*(.-)$")
-        if cmd == "" or cmd == "toggle" then
+        -- on|off never get here: /jt plainsrunning on|off switches the feature, like every feature.
+        if cmd == "" then
+            ns.OpenWindow(KEY)
+        elseif cmd == "toggle" then
             Toggle()
-        elseif cmd == "on" then
+        elseif cmd == "keep" then
             SetOn(true)
-        elseif cmd == "off" then
+        elseif cmd == "remove" then
             SetOn(false)
         elseif cmd == "status" then
             say(statusLine() .. "; status box " .. db().box .. ".")
@@ -336,10 +337,11 @@ ns.RegisterFeature(KEY, {
             say("status box back in its default place.")
         else
             say("commands:")
-            print("  /plains - switch Plainsrunning on/off (also a key binding: Key Bindings > AddOns > jnxldrTweaks)")
-            print("  /plains on | off - keep it / remove it whenever it appears")
-            print("  /plains status - state, current speed bonus, removals this session")
-            print("  /plains box brief | always | off | reset - status box in the middle of the screen")
+            print("  /jt plainsrunning toggle - switch Plainsrunning ON/OFF (also a key binding: Key Bindings > AddOns > jnxldrTweaks)")
+            print("  /jt plainsrunning keep | remove - keep the speed buff / remove it whenever it appears")
+            print("  /jt plainsrunning status - state, current speed bonus, removals this session")
+            print("  /jt plainsrunning box brief | always | off | reset - status box in the middle of the screen")
+            print("  /jt plainsrunning on | off - the whole feature on this character, as for every feature")
         end
     end,
     BuildPage = function(page)

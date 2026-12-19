@@ -255,13 +255,12 @@ local EVENTS = { "PLAYER_ENTERING_WORLD", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_RE
                  "SPELLS_CHANGED", "PLAYER_SOFT_INTERACT_CHANGED" }
 
 ns.RegisterFeature(KEY, {
-    title = "Quiet fishing",
+    title = "Spacebar Fishing",
     description = "With a fishing pole in the main hand, Space casts Fishing and reels in the bobber, Shift+Space "
         .. "jumps, and music, ambience and speech go off with effects up so the splash stands out. All undone when "
         .. "the pole comes off.",
     defaults = { account = { held = {} } },
     secure = true, -- override bindings: switching on or off waits for the end of combat
-    slash = { "qfish" },
     migrate = {
         addon = "jnxldrQuietFishing",
         account = "jnxldrQuietFishingDB",

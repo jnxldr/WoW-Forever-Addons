@@ -89,11 +89,10 @@ local function statusLine()
 end
 
 ns.RegisterFeature(KEY, {
-    title = "Cinematic names",
+    title = "No Names with Alt+Z",
     description = "All names above heads go off while the UI is hidden with Alt+Z (Toggle User Interface), and your "
         .. "own name settings come back when it returns (Alt+Z again, or Escape).",
     defaults = { account = {} },
-    slash = { "cinames" },
     migrate = {
         addon = "jnxldrCinematicNames",
         account = "jnxldrCinematicNamesDB",
@@ -128,7 +127,7 @@ ns.RegisterFeature(KEY, {
                 end
             end
         else
-            ns.say("/cinames status | on | off", KEY)
+            ns.say("/jt cinematic status | on | off", KEY)
         end
     end,
     BuildPage = function(page)

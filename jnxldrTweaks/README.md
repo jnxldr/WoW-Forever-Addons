@@ -1,21 +1,22 @@
 # jnxldrTweaks
 
 Small tweaks for **World of Warcraft: Forever** in one add-on, with one settings window. Each tweak is a **feature** you
-can switch on or off per character. They used to be separate `jnxldr*` add-ons; the commands are the same.
+can switch on or off per character. They used to be separate `jnxldr*` add-ons.
 
 | Feature | What it does | Command | Was |
 |---|---|---|---|
-| Bandage macro | One macro (`jnxldrBandage`) that always uses the best bandage in your bags your First Aid skill and level allow; it follows your bags, and changes made in combat wait until it ends | `/bandage` | [jnxldrBandage](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrBandage) |
-| City names | Hides friendly player names (EllesmereUI nameplates and pet names included) while resting in cities and inns and in areas you add, such as the Deeprun Tram; shows them everywhere else | `/nocitynames` | [jnxldrNoCityNames](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrNoCityNames) |
-| Cinematic names | Hiding the UI with Alt+Z also turns every name above heads off; showing it again puts your own name settings back | `/cinames` | [jnxldrCinematicNames](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrCinematicNames) |
-| Trash button | A movable button showing the cheapest grey item in your bags (stack x vendor price): Shift-click destroys it, right-click skips it; the tooltip lists the rest | `/trash` | [jnxldrTrash](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrTrash) |
-| Quiet fishing | With a fishing pole in the main hand: Space casts and reels in, Shift+Space jumps, music off and effects up so the splash stands out. All undone when the pole comes off | `/qfish` | [jnxldrQuietFishing](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrQuietFishing) |
-| Plainsrunning | Tauren only: switch the racial Plainsrunning on or off; while off, its speed buff is removed as soon as it appears (outside combat). Key binding and a short status box | `/plains` | [jnxldrPlainsrunning](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrPlainsrunning) |
-| Markers | Keys (F1-F6 by default, all eight markers and *remove* bindable on its page) put a target marker on the unit under the mouse, else on your target; press again to remove it. Works in combat | `/mmarkers` | [jnxldrMouseoverMarkers](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrMouseoverMarkers) |
-| Graphics | Graphics, camera and screenshot CVars from a named profile per character, applied again after the game's settings reset them: denser grass, further zoom, PNG screenshots, values past the graphics menu (profiles Max, Super), the game's mid-range look (MidRange), NPC names in any mix | `/ftweaks` | [jnxldrForeverTweaks](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrForeverTweaks) |
+| Best Bandage | One macro (`jnxldrBandage`) that always uses the best bandage in your bags your First Aid skill and level allow; it follows your bags, and changes made in combat wait until it ends | `/jt bandage` | [jnxldrBandage](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrBandage) |
+| Hide Names in Cities | Hides friendly player names (EllesmereUI nameplates and pet names included) while resting in cities and inns and in areas you add, such as the Deeprun Tram; shows them everywhere else | `/jt citynames` | [jnxldrNoCityNames](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrNoCityNames) |
+| No Names with Alt+Z | Hiding the UI with Alt+Z also turns every name above heads off; showing it again puts your own name settings back | `/jt cinematic` | [jnxldrCinematicNames](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrCinematicNames) |
+| Trash Button | A movable button showing the cheapest grey item in your bags (stack x vendor price): Shift-click destroys it, right-click skips it; the tooltip lists the rest | `/jt trash` | [jnxldrTrash](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrTrash) |
+| Spacebar Fishing | With a fishing pole in the main hand: Space casts and reels in, Shift+Space jumps, music off and effects up so the splash stands out. All undone when the pole comes off | `/jt fishing` | [jnxldrQuietFishing](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrQuietFishing) |
+| Plainsrunning Switch | Tauren only: switch the racial Plainsrunning on or off; while off, its speed buff is removed as soon as it appears (outside combat). Key binding and a short status box | `/jt plainsrunning` | [jnxldrPlainsrunning](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrPlainsrunning) |
+| Mouseover Markers | Keys (F1-F6 by default, all eight markers and *remove* bindable on its page) put a target marker on the unit under the mouse, else on your target; press again to remove it. Works in combat | `/jt markers` | [jnxldrMouseoverMarkers](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrMouseoverMarkers) |
+| Graphics Profiles | Graphics, camera and screenshot CVars from a named profile per character, applied again after the game's settings reset them: denser grass, further zoom, PNG screenshots, values past the graphics menu (profiles Max, Super), the game's mid-range look (MidRange), NPC names in any mix | `/jt graphics` | [jnxldrForeverTweaks](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrForeverTweaks) |
 
-Every command also works as `/jt <feature> …` (`/jt bandage`, `/jt citynames`, `/jt cinematic`, `/jt trash`,
-`/jt fishing`, `/jt plainsrunning`, `/jt markers`, `/jt graphics`). The *Was* links go to each old add-on's README, which
+Every command goes through `/jt <feature>`; the old add-ons' own commands (`/bandage`, `/nocitynames`, `/cinames`,
+`/trash`, `/qfish`, `/plains`, `/mmarkers`, `/ftweaks`) are gone since 1.1.0: put `/jt <feature>` in front of what you
+used to type, e.g. `/ftweaks status` is now `/jt graphics status`. The *Was* links go to each old add-on's README, which
 explains its feature in detail (CVar tables, profiles, how each part works); settings that README puts in the old
 add-on's own panel are now on the feature's page here.
 
@@ -40,13 +41,13 @@ Right-click the minimap button for a quick on/off list.
 | `/jt <feature> on` / `off` | switches a feature for this character |
 | `/jt <feature> <command>` | a feature's own command, e.g. `/jt bandage create` |
 
-The old add-ons' commands still work as before. `/plains on` / `off` still switch Plainsrunning itself (keep or remove
-the speed buff); `/jt plainsrunning on` / `off` switch the feature, as for every feature.
+`on` / `off` always switch the feature itself. Plainsrunning's own switch is therefore `/jt plainsrunning keep` /
+`remove` (keep the speed buff or remove it), or `/jt plainsrunning toggle`; `/jt plainsrunning` alone opens its page.
 
 Key binding: Key Bindings > AddOns > jnxldrTweaks > *Switch Plainsrunning on/off*.
 
-`/nocitynames off` now switches City names off for this character until you switch it on again (it used to last
-until the next login); names are shown while it's off.
+`/jt citynames off` switches Hide Names in Cities off for this character until you switch it on again (the old
+`/nocitynames off` lasted until the next login); names are shown while it's off.
 
 ## Moving from the separate add-ons
 

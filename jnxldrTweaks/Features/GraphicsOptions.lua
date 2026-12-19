@@ -332,7 +332,7 @@ local function Build(y)
     y = y - 8
     local last = Hint("The game's own Ground Clutter slider (Graphics) changes the grass while its settings are open; your "
         .. "values come back when they close. The same goes for the View Distance and Environment Detail sliders, the "
-        .. "values past the menu and the NPC Names list. /ftweaks status lists requested / current / game default.",
+        .. "values past the menu and the NPC Names list. /jt graphics status lists requested / current / game default.",
         { "TOPLEFT", LABEL_X, y }, true)
     return y - last:GetStringHeight() - 12
 end
@@ -340,7 +340,7 @@ end
 function G.BuildPage(page)
     content = page.content
     if not MinimalSliderWithSteppersMixin then
-        page:Text("This client has no slider template; use /ftweaks set <cvar> <value> and /ftweaks status.")
+        page:Text("This client has no slider template; use /jt graphics set <cvar> <value> and /jt graphics status.")
         return
     end
     local bottom = Build(page.y - 4)
