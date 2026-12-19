@@ -9,7 +9,7 @@
   or when tools/lua_strcheck.py finds a problem in the add-on's Lua files.
 
 .EXAMPLE
-  .\tools\package_addon.ps1 -AddOn jnxldrQuietFishing    # -> dist\jnxldrQuietFishing-<version>.zip
+  .\tools\package_addon.ps1 -AddOn jnxldrTweaks          # -> dist\jnxldrTweaks-<version>.zip
 #>
 param(
     [Parameter(Mandatory)][string]$AddOn,

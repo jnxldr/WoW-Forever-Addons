@@ -1,19 +1,23 @@
 # jnxldrTweaks
 
-**In development (0.7.2).** One add-on for the small `jnxldr*` add-ons in this repo, with one settings window. Each
-add-on becomes a **feature** of jnxldrTweaks that you can switch on or off per character. Features are moved in one at a
-time; until a feature is here, keep using its separate add-on.
+Small tweaks for **World of Warcraft: Forever** in one add-on, with one settings window. Each tweak is a **feature** you
+can switch on or off per character. They used to be separate `jnxldr*` add-ons; the commands are the same.
 
-| Feature | Was | Command |
-|---|---|---|
-| Bandage macro | jnxldrBandage | `/bandage` or `/jt bandage` |
-| City names | jnxldrNoCityNames | `/nocitynames` or `/jt citynames` |
-| Cinematic names | jnxldrCinematicNames | `/cinames` or `/jt cinematic` |
-| Trash button | jnxldrTrash | `/trash` or `/jt trash` |
-| Quiet fishing | jnxldrQuietFishing | `/qfish` or `/jt fishing` |
-| Plainsrunning | jnxldrPlainsrunning | `/plains` or `/jt plainsrunning` |
-| Markers | jnxldrMouseoverMarkers | `/mmarkers` or `/jt markers` |
-| Graphics | jnxldrForeverTweaks | `/ftweaks` or `/jt graphics` |
+| Feature | What it does | Command | Was |
+|---|---|---|---|
+| Bandage macro | One macro (`jnxldrBandage`) that always uses the best bandage in your bags your First Aid skill and level allow; it follows your bags, and changes made in combat wait until it ends | `/bandage` | [jnxldrBandage](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrBandage) |
+| City names | Hides friendly player names (EllesmereUI nameplates and pet names included) while resting in cities and inns and in areas you add, such as the Deeprun Tram; shows them everywhere else | `/nocitynames` | [jnxldrNoCityNames](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrNoCityNames) |
+| Cinematic names | Hiding the UI with Alt+Z also turns every name above heads off; showing it again puts your own name settings back | `/cinames` | [jnxldrCinematicNames](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrCinematicNames) |
+| Trash button | A movable button showing the cheapest grey item in your bags (stack x vendor price): Shift-click destroys it, right-click skips it; the tooltip lists the rest | `/trash` | [jnxldrTrash](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrTrash) |
+| Quiet fishing | With a fishing pole in the main hand: Space casts and reels in, Shift+Space jumps, music off and effects up so the splash stands out. All undone when the pole comes off | `/qfish` | [jnxldrQuietFishing](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrQuietFishing) |
+| Plainsrunning | Tauren only: switch the racial Plainsrunning on or off; while off, its speed buff is removed as soon as it appears (outside combat). Key binding and a short status box | `/plains` | [jnxldrPlainsrunning](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrPlainsrunning) |
+| Markers | Keys (F1-F6 by default, all eight markers and *remove* bindable on its page) put a target marker on the unit under the mouse, else on your target; press again to remove it. Works in combat | `/mmarkers` | [jnxldrMouseoverMarkers](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrMouseoverMarkers) |
+| Graphics | Graphics, camera and screenshot CVars from a named profile per character, applied again after the game's settings reset them: denser grass, further zoom, PNG screenshots, values past the graphics menu (profiles Max, Super), the game's mid-range look (MidRange), NPC names in any mix | `/ftweaks` | [jnxldrForeverTweaks](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrForeverTweaks) |
+
+Every command also works as `/jt <feature> …` (`/jt bandage`, `/jt citynames`, `/jt cinematic`, `/jt trash`,
+`/jt fishing`, `/jt plainsrunning`, `/jt markers`, `/jt graphics`). The *Was* links go to each old add-on's README, which
+explains its feature in detail (CVar tables, profiles, how each part works); settings that README puts in the old
+add-on's own panel are now on the feature's page here.
 
 ## Settings window
 
@@ -39,22 +43,28 @@ Right-click the minimap button for a quick on/off list.
 The old add-ons' commands still work as before. `/plains on` / `off` still switch Plainsrunning itself (keep or remove
 the speed buff); `/jt plainsrunning on` / `off` switch the feature, as for every feature.
 
-Key binding: Key Bindings > AddOns > jnxldrTweaks > *Switch Plainsrunning on/off*. A key bound in jnxldrPlainsrunning
-moves there by itself when jnxldrTweaks takes over.
+Key binding: Key Bindings > AddOns > jnxldrTweaks > *Switch Plainsrunning on/off*.
 
 `/nocitynames off` now switches City names off for this character until you switch it on again (it used to last
 until the next login); names are shown while it's off.
 
 ## Moving from the separate add-ons
 
-Install jnxldrTweaks and leave the old add-on enabled. At the next login on each character jnxldrTweaks copies the old
+Install jnxldrTweaks and leave the old add-ons enabled. At the next login on each character jnxldrTweaks copies the old
 add-on's settings, switches the old add-on off for that character, and asks you to reload. Until the reload the old
 add-on keeps running and the feature waits. A character where the old add-on was already off starts with the feature
-off too. When every character has logged in once, delete the old folder.
+off too. A key bound in jnxldrPlainsrunning moves to jnxldrTweaks by itself. When every character has logged in once,
+delete the old folders. A character that never logs in with the old add-on still there starts from the defaults
+(only Graphics' profile choice, the trash skip list and the on/off switch are per character).
 
 ## Install
 
-Copy the `jnxldrTweaks` folder into `<WoW install>\_forever_\Interface\AddOns\` and restart the game.
+1. **Code > Download ZIP** on the repo page (or clone the repo).
+2. Copy the `jnxldrTweaks` folder from the zip into `<WoW install>\_forever_\Interface\AddOns\`. The `.toc` must sit
+   directly inside it: `AddOns\jnxldrTweaks\jnxldrTweaks.toc`.
+3. Restart the game, then check jnxldrTweaks is enabled in the AddOns list on the character screen.
+
+To update, replace the folder the same way; your settings are kept.
 
 ## License
 

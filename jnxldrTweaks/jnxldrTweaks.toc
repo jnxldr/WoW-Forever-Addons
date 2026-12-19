@@ -2,7 +2,7 @@
 ## Title: jnxldrTweaks
 ## Notes: Small tweaks for WoW Forever in one add-on, each switchable per character, with one settings window. /jt
 ## Author: jnxldr
-## Version: 0.7.2
+## Version: 1.0.0
 ## SavedVariables: jnxldrTweaksDB
 ## SavedVariablesPerCharacter: jnxldrTweaksCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Wrench_01

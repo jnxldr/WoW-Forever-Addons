@@ -4,29 +4,29 @@ Small add-ons and patches for **World of Warcraft: Forever** (client 1.60.1, `##
 They aren't on CurseForge or Wago: download them from here. My published add-on, Gratuity, has its own repo:
 [jnxldr/WoW-Gratuity](https://github.com/jnxldr/WoW-Gratuity).
 
-## Add-ons
+## jnxldrTweaks
 
-| Add-on | What it does | Command |
+[jnxldrTweaks](jnxldrTweaks/) is one add-on with one settings window (`/jt`) for a set of small tweaks, each switchable
+per character:
+
+| Feature | What it does | Command |
 |---|---|---|
-| [jnxldrNoCityNames](jnxldrNoCityNames/) | Hides friendly player names (EllesmereUI nameplates included) while resting in cities and inns, and in chosen areas such as the Deeprun Tram; shows them everywhere else | `/nocitynames` |
-| [jnxldrCinematicNames](jnxldrCinematicNames/) | Hiding the UI with Alt+Z (Toggle User Interface) also turns every name above heads off; showing it again puts your own name settings back | `/cinames` |
-| [jnxldrQuietFishing](jnxldrQuietFishing/) | With a fishing pole in the main hand: Space casts and reels in, Shift+Space jumps, music off and effects up so the splash stands out. All undone when the pole comes off | `/qfish` |
-| [jnxldrForeverTweaks](jnxldrForeverTweaks/) | Applies a set of graphics, camera and screenshot CVars (denser, longer grass, further zoom, PNG screenshots) at login, and again after the graphics settings reset them; named profiles per character, ready-made profiles (Max and Super past the game's graphics menu, MidRange with the game's own mid-range values), NPC names in any mix (e.g. quest and vendors without hostile mobs), a settings panel with sliders and a minimap button | `/ftweaks` |
-| [jnxldrPlainsrunning](jnxldrPlainsrunning/) | Switch the Tauren racial Plainsrunning on or off: while off, its movement speed buff is removed as soon as it appears (outside combat). Minimap button, key binding, short status box | `/plains` |
-| [jnxldrBandage](jnxldrBandage/) | One macro that always uses the best bandage in your bags that your First Aid skill allows; its icon and count follow your bags | `/bandage` |
-| [jnxldrTrash](jnxldrTrash/) | One movable button showing the cheapest grey item in your bags (stack x vendor price): Shift-click destroys it, right-click skips it; tooltip lists the rest with their values | `/trash` |
-| [jnxldrMouseoverMarkers](jnxldrMouseoverMarkers/) | Keys (F1-F6 by default, all eight markers bindable in its settings) put a target marker on the unit under the mouse, or on your target; press again to remove it. Works in combat | `/mmarkers` |
+| Bandage macro | One macro that always uses the best bandage in your bags your First Aid skill allows | `/bandage` |
+| City names | Hides friendly player names while resting in cities and inns (and in areas you add), shows them everywhere else | `/nocitynames` |
+| Cinematic names | Alt+Z also hides every name above heads; your settings come back with the UI | `/cinames` |
+| Trash button | A movable button for the cheapest grey item in your bags: Shift-click destroys it, right-click skips it | `/trash` |
+| Quiet fishing | With a pole equipped: Space casts and reels in, Shift+Space jumps, music off so the splash stands out | `/qfish` |
+| Plainsrunning | Tauren: switch the racial's speed buff on or off | `/plains` |
+| Markers | Keys that mark the unit under the mouse (else your target); press again to remove. Works in combat | `/mmarkers` |
+| Graphics | Graphics, camera and screenshot CVars from a profile per character, kept after the game's settings reset them | `/ftweaks` |
 
-Each folder's README explains the details and what to edit.
+Its [README](jnxldrTweaks/README.md) covers install, the settings window and every command.
 
-### Install
-
-1. **Code > Download ZIP** on this page (or clone the repo).
-2. Copy the add-on folders you want (e.g. `jnxldrQuietFishing`) from the zip into `<WoW install>\_forever_\Interface\AddOns\`.
-   The `.toc` must sit directly inside the copied folder: `AddOns\jnxldrQuietFishing\jnxldrQuietFishing.toc`.
-3. Restart the game, then check the add-on is enabled in the AddOns list on the character screen.
-
-To update, replace the folder the same way. Settings saved by the add-ons are kept.
+These features used to be eight separate add-ons (jnxldrBandage, jnxldrNoCityNames, jnxldrCinematicNames, jnxldrTrash,
+jnxldrQuietFishing, jnxldrPlainsrunning, jnxldrMouseoverMarkers, jnxldrForeverTweaks). If you use any of them, install
+jnxldrTweaks next to them and log in on each character once: it takes their settings over and switches them off (see
+[Moving from the separate add-ons](jnxldrTweaks/README.md#moving-from-the-separate-add-ons)). Their last versions are in
+the history: [commit 68d3bb4](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4).
 
 ## Patches for other add-ons
 
@@ -55,4 +55,4 @@ the code and the docs; I decided what to build, reviewed it and tested it in gam
 ## License
 
 [MIT](LICENSE) for the add-ons and tools in this repo. Patches under `patches/` change other people's add-ons: those stay
-under their authors' licences. Embedded libraries (jnxldrForeverTweaks `Libs/`) keep their own licences, listed in `Libs/LICENSES.txt`.
+under their authors' licences. Embedded libraries (jnxldrTweaks `Libs/`) keep their own licences, listed in `Libs/LICENSES.txt`.

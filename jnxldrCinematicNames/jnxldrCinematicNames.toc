@@ -1,8 +1,0 @@
-## Interface: 16001
-## Title: jnxldrCinematicNames
-## Notes: Turns every name above heads off while the UI is hidden with Alt+Z (Toggle User Interface) and puts your own name settings back when it returns. /cinames
-## Author: jnxldr
-## Version: 1.0.0
-## SavedVariables: jnxldrCinematicNamesDB
-
-jnxldrCinematicNames.lua
