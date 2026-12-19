@@ -2,7 +2,7 @@
 ## Title: jnxldrTweaks
 ## Notes: Small tweaks for WoW Forever in one add-on, each switchable per character, with one settings window. /jt
 ## Author: jnxldr
-## Version: 0.4.0
+## Version: 0.6.0
 ## SavedVariables: jnxldrTweaksDB
 ## SavedVariablesPerCharacter: jnxldrTweaksCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Wrench_01
@@ -21,10 +21,12 @@ UI\Widgets.lua
 UI\Window.lua
 
 Features\Bandage.lua
+Features\CityNames.lua
 Features\CinematicNames.lua
 Features\Trash.lua
 Features\Fishing.lua
 Features\Plainsrunning.lua
+Features\Markers.lua
 
 Core\Slash.lua
 Core\Launcher.lua

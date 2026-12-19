@@ -8,6 +8,7 @@
 --   page:Check(label, get, set, tooltip)
 --   page:Buttons({ { text, onClick, tooltip, width }, ... })
 --   page:List(getItems, rows, buttonText, onButton, emptyText)
+--   page:KeyBind({ icon, label, get, set, note })
 --   page:Space(h)
 --   page:Refresh()
 --
@@ -184,6 +185,133 @@ function P:List(getItems, rows, buttonText, onButton, emptyText)
         end
     end
     self:Advance(rows * ROW + 18)
+end
+
+-- ===== Key capture =====
+-- page:KeyBind({ icon, label, get = fn() -> key or false, set = fn(key or false) -> ok, why, note = fn() -> text, r, g, b })
+-- Click the box, then press a key: Shift/Ctrl/Alt combinations, mouse buttons 3-5 and the wheel over the box work.
+-- Escape or a left/right click cancels; right-click (not capturing) unbinds. W.StopCapture() cancels from outside
+-- (window closed, combat started).
+local IGNORE = { LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true, LALT = true, RALT = true,
+    LMETA = true, RMETA = true, UNKNOWN = true }
+local MOUSE = { MiddleButton = "BUTTON3", Button4 = "BUTTON4", Button5 = "BUTTON5" }
+local capturing -- { button, page, onKey, onWheel } waiting for a key
+
+-- The game gives a key press to one frame only: the topmost one with keyboard input on, wherever the mouse is. A box
+-- in this window can sit under another add-on's frame (the window isn't raised like the game's Settings panel), so
+-- while a box waits, an invisible frame in the top layer takes the keys and the wheel instead.
+local catcher = CreateFrame("Frame", nil, UIParent)
+catcher:SetAllPoints(UIParent)
+catcher:SetFrameStrata("FULLSCREEN_DIALOG")
+catcher:SetFrameLevel(9000)
+catcher:Hide()
+catcher:SetScript("OnKeyDown", function(_, key)
+    if capturing then capturing.onKey(key) end
+end)
+catcher:SetScript("OnMouseWheel", function(_, delta)
+    if capturing then capturing.onWheel(delta) end
+end)
+
+local function modifiers()
+    return (IsAltKeyDown() and "ALT-" or "") .. (IsControlKeyDown() and "CTRL-" or "") .. (IsShiftKeyDown() and "SHIFT-" or "")
+end
+
+function W.KeyText(key)
+    if not key then return "Not bound" end
+    local t = GetBindingText and GetBindingText(key)
+    return (t and t ~= "") and t or key
+end
+
+function W.StopCapture()
+    if not capturing then return end
+    local c = capturing
+    capturing = nil
+    catcher:EnableKeyboard(false)
+    catcher:EnableMouseWheel(false)
+    catcher:Hide()
+    c.button:UnlockHighlight()
+    c.page:Refresh()
+end
+
+function P:KeyBind(spec)
+    local page = self
+    local icon = self.content:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(22, 22)
+    icon:SetPoint("TOPLEFT", PAD, self.y)
+    icon:SetTexture(spec.icon)
+    local label = self.content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    label:SetPoint("LEFT", icon, "RIGHT", 8, 0)
+    label:SetWidth(130)
+    label:SetJustifyH("LEFT")
+    label:SetText(spec.label)
+
+    local b = CreateFrame("Button", nil, self.content, "UIPanelButtonTemplate")
+    b:SetSize(150, 24)
+    b:SetPoint("LEFT", icon, "RIGHT", 144, 0)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp", "MiddleButtonUp", "Button4Up", "Button5Up")
+    local note = self.content:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    note:SetPoint("LEFT", b, "RIGHT", 10, 0)
+    note:SetPoint("RIGHT", self.content, "RIGHT", -PAD, 0)
+    note:SetJustifyH("LEFT")
+    note:SetWordWrap(false)
+
+    local function finish(key)
+        W.StopCapture()
+        local ok, why = spec.set(key)
+        if ok == false and why then ns.say(why) end
+        page:Refresh()
+    end
+    local function start()
+        if InCombatLockdown() then ns.say("key bindings can't change in combat.") return end
+        W.StopCapture()
+        capturing = {
+            button = b, page = page,
+            onKey = function(key)
+                if IGNORE[key] then return end
+                if key == "ESCAPE" then return W.StopCapture() end
+                finish(modifiers() .. key)
+            end,
+            -- The wheel counts only over the box, as before (scrolling elsewhere does nothing while it waits).
+            onWheel = function(delta)
+                if b:IsMouseOver() then finish(modifiers() .. (delta > 0 and "MOUSEWHEELUP" or "MOUSEWHEELDOWN")) end
+            end,
+        }
+        b:SetText("|cffffd100Press a key...|r")
+        b:LockHighlight()
+        catcher:Show()
+        catcher:SetPropagateKeyboardInput(false)
+        catcher:EnableKeyboard(true)
+        catcher:EnableMouseWheel(true)
+        note:SetText("Escape or a left/right click cancels.")
+        note:SetTextColor(0.82, 0.82, 0.82)
+    end
+    local function mine() return capturing and capturing.button == b end
+
+    b:SetScript("OnClick", function(_, button)
+        if mine() then
+            if MOUSE[button] then finish(modifiers() .. MOUSE[button]) else W.StopCapture() end
+        elseif button == "RightButton" then
+            W.StopCapture()
+            if spec.get() then finish(false) end
+        elseif button == "LeftButton" then
+            start()
+        end
+    end)
+
+    self.refreshers[#self.refreshers + 1] = function()
+        if mine() then return end
+        local key = spec.get()
+        b:SetText(key and W.KeyText(key) or "|cff808080Not bound|r")
+        local text, r, g, bl = "", 0.82, 0.82, 0.82
+        if spec.note then
+            local t, nr, ng, nb = spec.note()
+            if t then text, r, g, bl = t, nr or r, ng or g, nb or bl end
+        end
+        note:SetText(text)
+        note:SetTextColor(r, g, bl)
+    end
+    self:Advance(32)
+    return b
 end
 
 -- Runs a function on every refresh (to enable/disable controls, for instance).

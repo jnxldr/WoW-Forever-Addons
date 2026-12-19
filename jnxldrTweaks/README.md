@@ -1,16 +1,18 @@
 # jnxldrTweaks
 
-**In development (0.4.0).** One add-on for the small `jnxldr*` add-ons in this repo, with one settings window. Each
+**In development (0.6.0).** One add-on for the small `jnxldr*` add-ons in this repo, with one settings window. Each
 add-on becomes a **feature** of jnxldrTweaks that you can switch on or off per character. Features are moved in one at a
 time; until a feature is here, keep using its separate add-on.
 
 | Feature | Was | Command |
 |---|---|---|
 | Bandage macro | jnxldrBandage | `/bandage` or `/jt bandage` |
+| City names | jnxldrNoCityNames | `/nocitynames` or `/jt citynames` |
 | Cinematic names | jnxldrCinematicNames | `/cinames` or `/jt cinematic` |
 | Trash button | jnxldrTrash | `/trash` or `/jt trash` |
 | Quiet fishing | jnxldrQuietFishing | `/qfish` or `/jt fishing` |
 | Plainsrunning | jnxldrPlainsrunning | `/plains` or `/jt plainsrunning` |
+| Markers | jnxldrMouseoverMarkers | `/mmarkers` or `/jt markers` |
 
 ## Settings window
 
@@ -38,6 +40,9 @@ the speed buff); `/jt plainsrunning on` / `off` switch the feature, as for every
 
 Key binding: Key Bindings > AddOns > jnxldrTweaks > *Switch Plainsrunning on/off*. A key bound in jnxldrPlainsrunning
 moves there by itself when jnxldrTweaks takes over.
+
+`/nocitynames off` now switches City names off for this character until you switch it on again (it used to last
+until the next login); names are shown while it's off.
 
 ## Moving from the separate add-ons
 

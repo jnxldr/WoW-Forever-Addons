@@ -108,6 +108,7 @@ end
 
 local function Select(key)
     if key ~= "general" and not ns.features[key] then key = "general" end
+    ns.Widgets.StopCapture()
     selected = key
     jnxldrTweaksDB.lastPage = key
     for k, page in pairs(pages) do page.frame:SetShown(k == key) end
@@ -185,6 +186,7 @@ local function Create()
     footer:SetTextColor(0.82, 0.82, 0.82)
     footer:SetText("/jt  -  right-click the minimap button to switch features on and off")
 
+    window:SetScript("OnHide", function() ns.Widgets.StopCapture() end)
     window:SetScript("OnShow", function()
         if selected and pages[selected] then pages[selected]:Refresh() end
         RefreshRows()
