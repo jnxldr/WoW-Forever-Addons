@@ -1,6 +1,6 @@
 # jnxldrTweaks
 
-**In development (0.7.0).** One add-on for the small `jnxldr*` add-ons in this repo, with one settings window. Each
+**In development (0.7.2).** One add-on for the small `jnxldr*` add-ons in this repo, with one settings window. Each
 add-on becomes a **feature** of jnxldrTweaks that you can switch on or off per character. Features are moved in one at a
 time; until a feature is here, keep using its separate add-on.
 

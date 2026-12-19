@@ -96,16 +96,25 @@ local function resetKeys()
     return true
 end
 
--- The note next to a key: another add-on's override that wins, or the own binding underneath.
+-- The note icon next to a key (title, tooltip text, kind): another add-on's override that wins,
+-- or the own binding underneath.
 local function note(a)
     local key = db().keys[a.id]
     if not key or not ns.running[KEY] then return nil end
+    local name = keyText(key)
     local now = GetBindingAction(key, true)
     if not pending and now ~= ours(a) then
-        return "another add-on's key wins: " .. tostring(now), 1, 0.5, 0.25
+        return "Another add-on's key wins",
+            ("%s runs %s, not %s. Unbind it in that add-on, or pick another key here."):format(
+                name, tostring(now), a.label), "warn"
     end
     local own = GetBindingAction(key)
-    if own and own ~= "" then return "over your binding: " .. (_G["BINDING_NAME_" .. own] or own) end
+    if own and own ~= "" then
+        return "Over your own key binding",
+            ("%s is also bound to %s in the game's Key Bindings. %s wins while this feature is on; your "
+                .. "binding returns when the key is cleared here."):format(name, _G["BINDING_NAME_" .. own] or own,
+                a.label), "info"
+    end
 end
 
 local f = CreateFrame("Frame")
@@ -181,8 +190,9 @@ ns.RegisterFeature(KEY, {
     BuildPage = function(page)
         page:Header("Keys")
         page:Text("Click a box, then press a key: Shift, Ctrl and Alt combinations work, so do mouse buttons 3-5 and the "
-            .. "wheel over the box. Right-click a box to unbind it. Your own key bindings stay underneath and return "
-            .. "when a key is unbound here.")
+            .. "wheel over the box. Clear (or a right-click on the box) unbinds one key. Your own key bindings stay underneath and return "
+            .. "when a key is unbound here: a grey i after a key means it is over one of yours, an orange alert that "
+            .. "another add-on's key wins. Hover the icon for details.")
         for _, a in ipairs(ACTIONS) do
             page:KeyBind({
                 icon = a.icon,

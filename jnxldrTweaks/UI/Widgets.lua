@@ -249,11 +249,32 @@ function P:KeyBind(spec)
     b:SetSize(150, 24)
     b:SetPoint("LEFT", icon, "RIGHT", 144, 0)
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp", "MiddleButtonUp", "Button4Up", "Button5Up")
-    local note = self.content:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    note:SetPoint("LEFT", b, "RIGHT", 10, 0)
-    note:SetPoint("RIGHT", self.content, "RIGHT", -PAD, 0)
-    note:SetJustifyH("LEFT")
-    note:SetWordWrap(false)
+    -- Clear: the same as a right-click on the box, but visible.
+    local clear = CreateFrame("Button", nil, self.content, "UIPanelButtonTemplate")
+    clear:SetSize(56, 24)
+    clear:SetPoint("LEFT", b, "RIGHT", 6, 0)
+    clear:SetText("Clear")
+    -- Note: an icon after Clear (grey "i" = info, orange alert = warning); the text is in its tooltip.
+    local note = CreateFrame("Frame", nil, self.content)
+    note:SetSize(20, 20)
+    note:SetPoint("LEFT", clear, "RIGHT", 8, 0)
+    note.icon = note:CreateTexture(nil, "ARTWORK")
+    note.icon:SetAllPoints()
+    note:Hide()
+    note:SetScript("OnEnter", function(self)
+        if not self.title then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(self.title, self.r, self.g, self.b)
+        if self.body then GameTooltip:AddLine(self.body, 1, 1, 1, true) end
+        GameTooltip:Show()
+    end)
+    note:SetScript("OnLeave", GameTooltip_Hide)
+    -- While waiting for a key, a hint sits where the icon goes.
+    local hint = self.content:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    hint:SetPoint("LEFT", clear, "RIGHT", 10, 0)
+    hint:SetPoint("RIGHT", self.content, "RIGHT", -PAD, 0)
+    hint:SetJustifyH("LEFT")
+    hint:SetTextColor(0.82, 0.82, 0.82)
 
     local function finish(key)
         W.StopCapture()
@@ -282,8 +303,8 @@ function P:KeyBind(spec)
         catcher:SetPropagateKeyboardInput(false)
         catcher:EnableKeyboard(true)
         catcher:EnableMouseWheel(true)
-        note:SetText("Escape or a left/right click cancels.")
-        note:SetTextColor(0.82, 0.82, 0.82)
+        note:Hide()
+        hint:SetText("Escape or a left/right click cancels.")
     end
     local function mine() return capturing and capturing.button == b end
 
@@ -298,17 +319,38 @@ function P:KeyBind(spec)
         end
     end)
 
+    clear:SetScript("OnClick", function()
+        W.StopCapture()
+        if spec.get() then finish(false) end
+    end)
+    clear:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Unbind this key")
+        GameTooltip:AddLine("Right-click on the key box does the same.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    clear:SetScript("OnLeave", GameTooltip_Hide)
+
     self.refreshers[#self.refreshers + 1] = function()
+        clear:SetEnabled(spec.get() and true or false)
         if mine() then return end
         local key = spec.get()
         b:SetText(key and W.KeyText(key) or "|cff808080Not bound|r")
-        local text, r, g, bl = "", 0.82, 0.82, 0.82
-        if spec.note then
-            local t, nr, ng, nb = spec.note()
-            if t then text, r, g, bl = t, nr or r, ng or g, nb or bl end
+        hint:SetText("")
+        local title, body, kind
+        if spec.note then title, body, kind = spec.note() end
+        if title then
+            local warn = kind == "warn"
+            note.icon:SetTexture(warn and "Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew"
+                or "Interface\\FriendsFrame\\InformationIcon")
+            note.icon:SetDesaturated(not warn)
+            note.title, note.body = title, body
+            if warn then note.r, note.g, note.b = 1, 0.5, 0.25 else note.r, note.g, note.b = 1, 0.82, 0 end
+            note:Show()
+        else
+            note.title = nil
+            note:Hide()
         end
-        note:SetText(text)
-        note:SetTextColor(r, g, bl)
     end
     self:Advance(32)
     return b
