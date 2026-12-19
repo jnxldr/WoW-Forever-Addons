@@ -30,6 +30,39 @@ local EXTRAS = {
 }
 local MAX_PROFILE = "Max"
 
+-- ===== Ready-made profiles, each created once (a deleted one stays deleted). Values only where they differ from TWEAKS.
+-- MidRange = the game's own look for these CVars on a mid-range setup: game defaults with the Ground Clutter slider at 4,
+-- weather 1, the menu's highest camera distance (factor 2); past-the-menu CVars and NPC names left to the game.
+-- Super = the built-in values plus most of Max, with the two costliest object CVars kept at the menu's level
+-- (lodObjectMinSize 30, lodObjectCullSize 16), and NPC names for quest and interactive NPCs only. =====
+local PRESETS = {
+    { name = MAX_PROFILE, values = EXTRAS },
+    { name = "Super", values = {
+        lodObjectMinSize               = 30,
+        lodObjectCullSize              = 16,
+        shadowTextureSize              = 4096,
+        horizonStart                   = 6000,
+        terrainLodDist                 = 1000,
+        wmoLodDist                     = 800,
+        doodadLodScale                 = 200,
+        lodObjectFadeScale             = 200,
+        UnitNameFriendlySpecialNPCName = 1,
+        UnitNameInteractiveNPC         = 1,
+        UnitNameHostleNPC              = 0,
+        UnitNameNPC                    = 0,
+    } },
+    { name = "MidRange", values = {
+        groundEffectDensity         = 32,
+        groundEffectDist            = 160,
+        groundEffectFade            = 70,
+        weatherDensity              = 1,
+        cameraDistanceMaxZoomFactor = 2,
+        cameraZoomSpeed             = 20,
+        screenshotFormat            = "jpeg",
+        screenshotQuality           = 3,
+    } },
+}
+
 -- ===== NPC names (Options > Interface > Names > NPC Names). The game's dropdown only offers presets of these four
 -- switches; a profile can set each one on its own (e.g. quest + interactive without hostile). Like EXTRAS they have no
 -- built-in value: the game's setting stays unless the profile sets one, and is put back when it no longer does.
@@ -84,7 +117,8 @@ local function say(msg) print("|cff66ccffjnxldrForeverTweaks|r: " .. msg) end
 -- ===== Saved data =====
 -- jnxldrForeverTweaksDB (account):       { version = 2, profiles = { [name] = { values = { [cvar] = value }, clutterOff = bool } },
 --                                          gameValues = { [optional cvar] = the game's value before a profile took it over },
---                                          maxCreated = true once the Max profile was made,
+--                                          created = { [preset name] = true once that PRESETS profile was made }
+--                                            (2.4.x: maxCreated = true for Max, moved into created),
 --                                          minimap = { hide, minimapPos } (LibDBIcon) }
 -- jnxldrForeverTweaksCharDB (character): { profile = name }
 local function db()
@@ -99,15 +133,19 @@ local function db()
     if type(d.profiles[DEFAULT_PROFILE]) ~= "table" then d.profiles[DEFAULT_PROFILE] = {} end
     if type(d.gameValues) ~= "table" then d.gameValues = {} end
     if type(d.minimap) ~= "table" then d.minimap = {} end -- LibDBIcon's table: position, hidden (Launcher.lua)
-    if not d.maxCreated then -- once: a deleted Max stays deleted
-        local taken = false
-        for n in pairs(d.profiles) do if n:lower() == MAX_PROFILE:lower() then taken = true end end
-        if not taken then
-            local values = {}
-            for k, v in pairs(EXTRAS) do values[k] = v end
-            d.profiles[MAX_PROFILE] = { values = values }
+    if type(d.created) ~= "table" then d.created = {} end
+    if d.maxCreated then d.created[MAX_PROFILE], d.maxCreated = true, nil end -- 2.4.x kept one flag for Max
+    for _, preset in ipairs(PRESETS) do
+        if not d.created[preset.name] then -- once: a deleted preset stays deleted
+            local taken = false
+            for n in pairs(d.profiles) do if n:lower() == preset.name:lower() then taken = true end end
+            if not taken then
+                local values = {}
+                for k, v in pairs(preset.values) do values[k] = v end
+                d.profiles[preset.name] = { values = values }
+            end
+            d.created[preset.name] = true
         end
-        d.maxCreated = true
     end
     for _, p in pairs(d.profiles) do
         if type(p) == "table" and type(p.values) ~= "table" then p.values = {} end

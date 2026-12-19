@@ -27,7 +27,7 @@ slider can't bring the grass back while this is on, because the add-on applies t
 ## Past the game's graphics menu: the Max profile
 Some CVars go further than the highest options in the game's graphics menu. They have **no built-in value**: Default and any
 profile that doesn't set them leave them to the game (its View Distance, Environment Detail and Shadow settings write them).
-The add-on creates one profile, **Max**, that sets them all (once; if you delete it, it stays deleted):
+The ready-made profile **Max** sets them all (Super sets most of them; see Profiles):
 
 | CVar | Max | Highest in the game's menu | Effect | FPS cost (estimate) |
 |---|---|---|---|---|
@@ -126,6 +126,33 @@ Profiles are stored for the whole account (SavedVariables `jnxldrForeverTweaksDB
 (`jnxldrForeverTweaksCharDB`). Every character starts on **Default**. A profile keeps only the values you changed with
 `/ftweaks set` and its ground clutter switch; the rest comes from the built-in values, so a later version's new defaults reach
 your profiles too. `/ftweaks status` marks a value set in the profile with `*`.
+
+Besides Default, the add-on creates three ready-made profiles, once each (one you delete stays deleted):
+
+| Profile | What it is |
+|---|---|
+| **Default** | The built-in values; past-the-menu CVars and NPC names left to the game |
+| **Max** | Default + every past-the-menu CVar at its highest (see above) |
+| **Super** | Default + Max's values, except the two costliest: lodObjectMinSize 30 and lodObjectCullSize 16 (the menu's level); NPC names for quest and interactive NPCs (vendors), not hostile mobs or all NPCs |
+| **MidRange** | The game's own look for the built-in CVars on a mid-range setup (table below); the rest left to the game |
+
+**MidRange** gives back the values the game has before this add-on, with the Ground Clutter slider at 4:
+
+| CVar | MidRange | Built-in |
+|---|---|---|
+| groundEffectDensity | 32 | 256 |
+| groundEffectDist | 160 | 500 |
+| groundEffectFade | 70 | 370 |
+| weatherDensity | 1 | 3 |
+| ResampleAlwaysSharpen | 0 | 0 |
+| cameraDistanceMaxZoomFactor | 2 (the menu's highest) | 4 |
+| cameraZoomSpeed | 20 (game default) | 35 |
+| screenshotFormat | jpeg (game default) | png |
+| screenshotQuality | 3 (game default) | 10 |
+
+The grass values are what the game's Ground Clutter slider at 4 writes. MidRange leaves the past-the-menu CVars and NPC
+names to the game. Use it as is, or start a new profile from it and change from there: `/ftweaks profile use MidRange`, then
+`/ftweaks profile new <name>` (or *New* in the panel).
 
 The game itself saves graphics CVars once for the whole installation (`WTF\Config.wtf`), not per character. That's fine: the
 add-on applies the profile of whichever character you log in with, at every login.
