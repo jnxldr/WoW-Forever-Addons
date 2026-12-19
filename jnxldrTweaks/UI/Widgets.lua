@@ -7,6 +7,7 @@
 --   page:Status(fn, lines)            text from fn(), refreshed whenever the page refreshes
 --   page:Check(label, get, set, tooltip)
 --   page:Buttons({ { text, onClick, tooltip, width }, ... })
+--   page:List(getItems, rows, buttonText, onButton, emptyText)
 --   page:Space(h)
 --   page:Refresh()
 --
@@ -138,6 +139,51 @@ function P:Buttons(list)
     end
     self:Advance(28)
     return unpack(made)
+end
+
+-- A list of up to `rows` lines from getItems() = { { text = ..., value = ... }, ... }, each with a small button that
+-- calls onButton(value). Lines past `rows` are counted in an "and N more" line; empty shows `emptyText`.
+function P:List(getItems, rows, buttonText, onButton, emptyText)
+    local ROW = 22
+    local lines = {}
+    for i = 1, rows do
+        local y = self.y - (i - 1) * ROW
+        local b = CreateFrame("Button", nil, self.content, "UIPanelButtonTemplate")
+        b:SetText(buttonText)
+        b:SetSize(math.max(70, b:GetFontString():GetStringWidth() + 20), 20)
+        b:SetPoint("TOPRIGHT", self.content, "TOPRIGHT", -PAD, y)
+        local fs = self.content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        fs:SetPoint("TOPLEFT", PAD, y - 3)
+        fs:SetPoint("RIGHT", b, "LEFT", -8, 0)
+        fs:SetJustifyH("LEFT")
+        fs:SetWordWrap(false)
+        b:SetScript("OnClick", function()
+            if b.value ~= nil then onButton(b.value) end
+            self:Refresh()
+        end)
+        lines[i] = { text = fs, button = b }
+    end
+    local more = wrapped(self, "GameFontHighlightSmall", "", GREY)
+    more:ClearAllPoints()
+    more:SetPoint("TOPLEFT", PAD, self.y - rows * ROW - 2)
+    self.refreshers[#self.refreshers + 1] = function()
+        local items = getItems() or {}
+        for i, line in ipairs(lines) do
+            local it = items[i]
+            line.text:SetText(it and it.text or "")
+            line.button.value = it and it.value
+            line.button:SetShown(it ~= nil)
+        end
+        if #items == 0 then
+            lines[1].text:SetText(emptyText or "")
+            more:SetText("")
+        elseif #items > rows then
+            more:SetText("and " .. (#items - rows) .. " more")
+        else
+            more:SetText("")
+        end
+    end
+    self:Advance(rows * ROW + 18)
 end
 
 -- Runs a function on every refresh (to enable/disable controls, for instance).

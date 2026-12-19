@@ -1,6 +1,6 @@
 # jnxldrTweaks
 
-**In development (0.1.0).** One add-on for the small `jnxldr*` add-ons in this repo, with one settings window. Each
+**In development (0.2.0).** One add-on for the small `jnxldr*` add-ons in this repo, with one settings window. Each
 add-on becomes a **feature** of jnxldrTweaks that you can switch on or off per character. Features are moved in one at a
 time; until a feature is here, keep using its separate add-on.
 
@@ -8,6 +8,7 @@ time; until a feature is here, keep using its separate add-on.
 |---|---|---|
 | Bandage macro | jnxldrBandage | `/bandage` or `/jt bandage` |
 | Cinematic names | jnxldrCinematicNames | `/cinames` or `/jt cinematic` |
+| Trash button | jnxldrTrash | `/trash` or `/jt trash` |
 
 ## Settings window
 
