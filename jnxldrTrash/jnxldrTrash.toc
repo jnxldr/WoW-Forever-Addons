@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: jnxldrTrash
+## Notes: One movable button that deletes the cheapest grey item in your bags: Shift-click destroys, right-click skips. /trash
+## Author: jnxldr
+## Version: 1.0.0
+## IconTexture: Interface\Icons\INV_Misc_Bag_10
+## SavedVariables: jnxldrTrashDB
+## SavedVariablesPerCharacter: jnxldrTrashCharDB
+
+jnxldrTrash.lua
