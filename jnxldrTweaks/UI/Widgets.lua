@@ -122,6 +122,52 @@ function P:Check(label, get, set, tip)
     return cb
 end
 
+-- A whole number with - and + buttons: label, then [-] value [+]. set(n) gets min..max; Shift-click steps by 5.
+function P:Stepper(label, get, set, min, max, tip)
+    local text = self.content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    text:SetPoint("TOPLEFT", PAD + 24, self.y - 4)
+    text:SetJustifyH("LEFT")
+    text:SetText(label)
+    local minus = CreateFrame("Button", nil, self.content, "UIPanelButtonTemplate")
+    minus:SetSize(24, 22)
+    minus:SetPoint("LEFT", text, "RIGHT", 10, 0)
+    minus:SetText("-")
+    local value = self.content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    value:SetPoint("LEFT", minus, "RIGHT", 4, 0)
+    value:SetWidth(30)
+    value:SetJustifyH("CENTER")
+    local plus = CreateFrame("Button", nil, self.content, "UIPanelButtonTemplate")
+    plus:SetSize(24, 22)
+    plus:SetPoint("LEFT", value, "RIGHT", 4, 0)
+    plus:SetText("+")
+    local function step(d)
+        local n = (tonumber(get()) or min) + d * (IsShiftKeyDown() and 5 or 1)
+        set(math.max(min, math.min(max, n)))
+        self:Refresh()
+    end
+    minus:SetScript("OnClick", function() step(-1) end)
+    plus:SetScript("OnClick", function() step(1) end)
+    tooltip(minus, tip)
+    tooltip(plus, tip)
+    local row = { text = text, minus = minus, plus = plus, value = value, enabled = true }
+    local function update()
+        local n = tonumber(get()) or min
+        value:SetText(n)
+        minus:SetEnabled(row.enabled and n > min)
+        plus:SetEnabled(row.enabled and n < max)
+        local font = row.enabled and "GameFontHighlight" or "GameFontDisable"
+        text:SetFontObject(font)
+        value:SetFontObject(font)
+    end
+    function row:SetEnabled(on)
+        row.enabled = on and true or false
+        update()
+    end
+    self.refreshers[#self.refreshers + 1] = update
+    self:Advance(28)
+    return row
+end
+
 function P:Buttons(list)
     local x = PAD
     local made = {}

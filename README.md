@@ -14,7 +14,7 @@ per character; `/jt <feature> on` / `off` switches one:
 | Best Bandage | One macro that always uses the best bandage in your bags your First Aid skill allows | `/jt bandage` |
 | Hide Names in Cities | Hides friendly player names while resting in cities and inns (and in areas you add), shows them everywhere else | `/jt citynames` |
 | No Names with Alt+Z | Alt+Z also hides every name above heads; your settings come back with the UI | `/jt cinematic` |
-| Trash Button | A movable button for the cheapest grey item in your bags: Shift-click destroys it, right-click skips it | `/jt trash` |
+| Trash Button | When your bags are full (or nearly: you choose), a button for the cheapest grey item in them: Shift-click destroys it, right-click skips it | `/jt trash` |
 | Spacebar Fishing | With a pole equipped: Space casts and reels in, Shift+Space jumps, music off so the splash stands out | `/jt fishing` |
 | Plainsrunning Switch | Tauren: switch the racial's speed buff on or off | `/jt plainsrunning` |
 | Mouseover Markers | Keys that mark the unit under the mouse (else your target); press again to remove. Works in combat | `/jt markers` |

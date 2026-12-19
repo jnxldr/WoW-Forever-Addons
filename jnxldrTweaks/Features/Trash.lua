@@ -1,11 +1,14 @@
--- Trash button (was jnxldrTrash 1.0.0): one movable button that deletes the cheapest grey item in your bags.
+-- Trash Button (was jnxldrTrash 1.0.0): one movable button that deletes the cheapest grey item in your bags.
 -- Shift+left-click destroys it, right-click skips that item (per character), Ctrl+right-click clears the skips.
 -- "Cheapest" = stack count x vendor price, so a whole stack is weighed, not one piece.
+-- By default the button only shows while your bags are nearly full (freeAt or fewer free slots; 0 = full) and there
+-- is a grey item to delete.
 --
--- Saved: account = { point = { point, relPoint, x, y }, hidden }, character = { skip = { [itemID] = true } }.
+-- Saved: account = { point = { point, relPoint, x, y }, hidden, onlyLow, freeAt }, character = { skip = { [itemID] = true } }.
 local _, ns = ...
 local KEY = "trash"
 local MAX_LIST = 15
+local MAX_FREE_AT = 30
 local ICON_EMPTY = "Interface\\Icons\\INV_Misc_Bag_10"
 
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
@@ -18,6 +21,8 @@ local function chardb() return ns.CharDB(KEY) end
 local button
 local items = {}       -- current list, cheapest first
 local loading = 0      -- grey items whose price isn't known yet
+local active = false   -- between OnEnable and OnDisable (Core sets ns.running only after OnEnable returns)
+local freeSlots = 0    -- free slots in ordinary bags (bag type 0; quivers, ammo pouches etc. left out)
 
 local function say(msg) ns.say(msg, KEY) end
 
@@ -47,8 +52,11 @@ end
 local function scan()
     wipe(items)
     loading = 0
+    freeSlots = 0
     local skip = chardb().skip
     for bag = 0, NUM_BAGS do
+        local free, bagType = C_Container.GetContainerNumFreeSlots(bag)
+        if free and (bagType or 0) == 0 then freeSlots = freeSlots + free end
         for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
             local info = C_Container.GetContainerItemInfo(bag, slot)
             if info and info.quality == 0 and info.itemID and not skip[info.itemID] then
@@ -133,8 +141,25 @@ end
 -- Button
 ------------------------------------------------------------------------------------------------------------------------
 
+local function freeAt() return math.max(0, math.min(MAX_FREE_AT, math.floor(tonumber(db().freeAt) or 0))) end
+local function bagsLow() return freeSlots <= freeAt() end
+local function whenText()
+    local n = freeAt()
+    return n == 0 and "while your bags are full" or ("with " .. n .. " or fewer free bag slots")
+end
+
+-- Shown unless hidden by hand; with "only when low" (default) also only while the bags have freeAt or fewer free
+-- slots and there's a grey item to delete.
+local function updateShown()
+    if not button then return end
+    local show = active and not db().hidden
+    if show and db().onlyLow then show = bagsLow() and items[1] ~= nil end
+    button:SetShown(show)
+end
+
 local function refresh()
     scan()
+    updateShown()
     if button then
         local first = items[1]
         if first then
@@ -278,11 +303,22 @@ end
 
 local function setShown(show)
     db().hidden = not show
-    if button then button:SetShown(show and ns.running[KEY] == true) end
+    updateShown()
 end
 
+local function setOnlyLow(on)
+    db().onlyLow = on and true or false
+    updateShown()
+end
+
+local function setFreeAt(n)
+    db().freeAt = math.max(0, math.min(MAX_FREE_AT, math.floor(n)))
+    updateShown()
+end
+
+-- Back to the centre of the screen (0,0 from the centre), and not hidden.
 local function reset()
-    db().point = nil
+    db().point = { "CENTER", "CENTER", 0, 0 }
     placeButton()
     setShown(true)
 end
@@ -296,7 +332,8 @@ events:SetScript("OnEvent", refreshSoon)
 
 local function statusLine()
     scan()
-    local text = #items .. " grey stack(s) worth " .. money(total()) .. ", " .. countSkips() .. " skipped"
+    local text = #items .. " grey stack(s) worth " .. money(total()) .. ", " .. countSkips() .. " skipped, "
+        .. (freeSlots == 0 and "bags full" or (freeSlots .. " free bag slot(s)"))
     if loading > 0 then text = text .. ", " .. loading .. " still loading" end
     return text
 end
@@ -309,9 +346,10 @@ end
 
 ns.RegisterFeature(KEY, {
     title = "Trash Button",
-    description = "One movable button showing the cheapest grey item in your bags (stack x vendor price). "
-        .. "Shift-click destroys it, right-click skips it on this character, Ctrl+right-click clears the skips.",
-    defaults = { account = {}, char = { skip = {} } },
+    description = "One movable button showing the cheapest grey item in your bags (stack x vendor price), by "
+        .. "default only while your bags are full (or nearly: you choose how many free slots). Shift-click destroys "
+        .. "it, right-click skips it on this character, Ctrl+right-click clears the skips.",
+    defaults = { account = { onlyLow = true, freeAt = 0 }, char = { skip = {} } },
     migrate = {
         addon = "jnxldrTrash",
         account = "jnxldrTrashDB",
@@ -327,8 +365,8 @@ ns.RegisterFeature(KEY, {
         end,
     },
     OnEnable = function()
+        active = true
         if not button then createButton() end
-        button:SetShown(not db().hidden)
         events:RegisterEvent("PLAYER_ENTERING_WORLD")
         events:RegisterEvent("BAG_UPDATE_DELAYED")
         events:RegisterEvent("GET_ITEM_INFO_RECEIVED")
@@ -336,6 +374,7 @@ ns.RegisterFeature(KEY, {
     end,
     OnDisable = function()
         events:UnregisterAllEvents()
+        active = false
         if button then button:Hide() end
     end,
     Status = function()
@@ -351,7 +390,17 @@ ns.RegisterFeature(KEY, {
             say("button hidden; /jt trash show brings it back.")
         elseif cmd == "reset" then
             reset()
-            say("button back in its default place.")
+            say("button back in the centre of the screen.")
+        elseif cmd == "full" or cmd == "free" then
+            local n = tonumber(arg)
+            if cmd == "full" then n = 0 end
+            if not n then say("usage: /jt trash free <number of free slots> (0 = full)") return end
+            setFreeAt(n)
+            setOnlyLow(true)
+            say("button shows only " .. whenText() .. " (and there's a grey item).")
+        elseif cmd == "always" then
+            setOnlyLow(false)
+            say("button always shown" .. (db().hidden and " once not hidden (/jt trash show)." or "."))
         elseif cmd == "skips" then
             local n = 0
             for id in pairs(chardb().skip) do
@@ -366,17 +415,25 @@ ns.RegisterFeature(KEY, {
                 say("usage: /jt trash unskip <item ID>|all (IDs from /jt trash skips)")
             end
         elseif cmd == "" or cmd == "status" then
-            say(statusLine() .. "; button " .. (db().hidden and "hidden" or "shown") .. ".")
+            say(statusLine() .. "; button " .. (db().hidden and "hidden" or
+                (db().onlyLow and ("shown only " .. whenText()) or "always shown")) .. ".")
             if items[1] then say(nextLine()) end
         else
-            say("/jt trash [status] | show | hide | reset | skips | unskip <id>|all")
+            say("/jt trash [status] | full | free <n> | always | show | hide | reset | skips | unskip <id>|all")
         end
     end,
     BuildPage = function(page)
         page:Header("Button")
         page:Check("Show the button", function() return not db().hidden end, setShown,
             "Hidden, the feature stays on: /jt trash show or this box brings the button back.")
-        page:Buttons({ { "Reset position", reset, "Back to the centre of the screen (and shown)." } })
+        page:Check("Only when your bags are running out of space", function() return db().onlyLow end, setOnlyLow,
+            "The button shows only while your ordinary bags have this many free slots or fewer (quivers, ammo "
+            .. "pouches and other special bags don't count) and there's a grey item to delete. Otherwise sell or "
+            .. "delete greys yourself. /jt trash free <n> | full | always")
+        local stepper = page:Stepper("Free slots left (0 = full)", freeAt, setFreeAt, 0, MAX_FREE_AT,
+            "Show the button at this many free slots or fewer. Shift-click steps by 5.")
+        page:OnRefresh(function() stepper:SetEnabled(db().onlyLow) end)
+        page:Buttons({ { "Reset position", reset, "Back to the centre of the screen (0,0), and not hidden." } })
         page:Header("In your bags")
         page:Status(function()
             if not ns.running[KEY] then return "Off on this character." end
