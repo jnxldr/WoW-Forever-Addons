@@ -9,6 +9,7 @@
 -- Two switches: the feature (on = this add-on looks after Plainsrunning on this character) and Plainsrunning itself
 -- (db.on: kept, or removed whenever it appears). The second is the one you flip in play: key binding, the wrench's
 -- right-click menu, /jt plainsrunning toggle | keep | remove. Its own minimap button and compartment entry are gone; the jnxldrTweaks ones have it.
+-- The status box moves only in Unlock mode (/jt unlock), which also shows it whatever its mode.
 local addonName, ns = ...
 local KEY = "plainsrunning"
 
@@ -138,7 +139,12 @@ local function UpdateBox(justSwitched)
         box.edge:SetColorTexture(0.65, 0.22, 0.22, 0.9)
     end
     box:SetWidth(math.max(box.label:GetStringWidth() + 28, 150))
-    if not ns.running[KEY] or d.box == "off" then
+    if not ns.running[KEY] then
+        box:Hide()
+    elseif ns.unlocked then
+        box.hideAt = nil                               -- stays up to be placed, whatever the mode
+        box:Show()
+    elseif d.box == "off" then
         box:Hide()
     elseif d.box == "always" then
         if d.on then box:Hide() else box:Show() end   -- only while it's switched off, as a reminder
@@ -177,16 +183,19 @@ local function CreateBox()
     box.fade:SetScript("OnFinished", function() box:Hide(); box:SetAlpha(1) end)
 
     box:SetScript("OnUpdate", function(self)
-        if self.hideAt and GetTime() >= self.hideAt and not self:IsMouseOver() and not self.moving then
+        if self.hideAt and GetTime() >= self.hideAt and not self:IsMouseOver() and not self.moving and not ns.unlocked then
             self.hideAt = nil
             self.fade:Play()
         end
     end)
+    box.unlockOverlay = ns.UnlockOverlay(box, "Plainsrunning status box")
     box:SetScript("OnDragStart", function(self)
+        if not ns.unlocked then return end
         self.moving = true
         self:StartMoving()
     end)
     box:SetScript("OnDragStop", function(self)
+        if not self.moving then return end
         self:StopMovingOrSizing()
         self.moving = nil
         local x, y = self:GetCenter()
@@ -195,12 +204,12 @@ local function CreateBox()
         db().boxX = math.floor(x * scale - cx + 0.5)
         db().boxY = math.floor(y * scale - cy + 0.5)
         PlaceBox()
-        if db().box == "brief" then self.hideAt = GetTime() + BRIEF_SECONDS end
     end)
     box:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine("Plainsrunning")
-        GameTooltip:AddLine("Drag to move. /jt plainsrunning (settings)", 1, 1, 1)
+        GameTooltip:AddLine(ns.unlocked and "Drag to move" or "/jt unlock to move it", 0.6, 0.6, 0.6)
+        GameTooltip:AddLine("/jt plainsrunning (settings)", 1, 1, 1)
         GameTooltip:Show()
     end)
     box:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -306,11 +315,19 @@ ns.RegisterFeature(KEY, {
     end,
     OnDisable = function()
         f:UnregisterAllEvents()
-        if box then box:Hide() end
+        if box then
+            box.unlockOverlay:Hide()
+            box:Hide()
+        end
         tried = false
     end,
     Status = function()
         return db().on and "Plainsrunning ON" or "Plainsrunning OFF"
+    end,
+    Unlock = function(on)
+        if not box then CreateBox() end
+        box.unlockOverlay:SetShown(on)
+        UpdateBox(false)
     end,
     Menu = function(root)
         root:CreateCheckbox("Plainsrunning ON (keep the speed buff)",
@@ -354,12 +371,16 @@ ns.RegisterFeature(KEY, {
             return statusLine()
         end)
         page:Header("Status box")
-        page:Text("A box in the middle of the screen that says ON or OFF. Drag it to move it.")
+        page:Text("A box in the middle of the screen that says ON or OFF. Move it in Unlock mode (/jt unlock), which "
+            .. "shows it whatever the choice below.")
         for _, mode in ipairs({ "brief", "always", "off" }) do
             local label = (mode == "brief" and "Show it for a moment when you switch")
                 or (mode == "always" and "Keep it up while Plainsrunning is OFF") or "Never show it"
             page:Check(label, function() return db().box == mode end, function() SetBox(mode) end)
         end
-        page:Buttons({ { "Reset box position", ResetBox } })
+        local _, unlock = page:Buttons({ { "Reset box position", ResetBox },
+            { "Unlock to move", function() ns.SetUnlocked(not ns.unlocked) end,
+                "Shows the box so you can drag it; Lock when done. Same as /jt unlock." } })
+        page:OnRefresh(function() unlock:SetText(ns.unlocked and "Lock" or "Unlock to move") end)
     end,
 })
