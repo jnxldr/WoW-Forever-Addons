@@ -31,6 +31,8 @@ local function OpenMenu(owner)
             end
         end
         root:CreateDivider()
+        root:CreateCheckbox("Unlock (move frames)", function() return ns.unlocked end,
+            function() ns.SetUnlocked(not ns.unlocked) end)
         root:CreateButton("Settings...", function() ns.OpenWindow() end)
     end)
 end

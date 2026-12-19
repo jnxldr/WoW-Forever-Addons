@@ -38,6 +38,7 @@ Right-click the minimap button for a quick on/off list.
 |---|---|
 | `/jt` | opens or closes the window |
 | `/jt list` | every feature and its state on this character |
+| `/jt unlock` / `lock` | Unlock mode: features' frames (the Trash Button for now) show green and can be dragged; a bar at the top has a Lock button. Also in the minimap button's right-click menu. Every session starts locked |
 | `/jt <feature> on` / `off` | switches a feature for this character |
 | `/jt <feature> <command>` | a feature's own command, e.g. `/jt bandage create` |
 

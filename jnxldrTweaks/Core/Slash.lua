@@ -12,7 +12,7 @@ local function list()
 end
 
 local function help()
-    ns.say("/jt - settings window | /jt list | /jt <feature> on|off | /jt <feature> <command>")
+    ns.say("/jt - settings window | /jt list | /jt unlock | lock | /jt <feature> on|off | /jt <feature> <command>")
 end
 
 -- /jt <feature> on|off switches the feature for this character; anything else goes to the feature's own commands.
@@ -45,6 +45,8 @@ SlashCmdList.JNXLDRTWEAKS = function(msg)
         ns.ToggleWindow()
     elseif word == "list" or word == "status" then
         list()
+    elseif word == "unlock" or word == "lock" then
+        ns.SetUnlocked(word == "unlock")
     elseif word == "help" then
         help()
     elseif ns.features[word] then

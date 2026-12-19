@@ -61,6 +61,11 @@ local function BuildGeneral(page)
         function(on) if ns.SetMinimapShown then ns.say(ns.SetMinimapShown(on)) end end,
         "Left-click opens this window, right-click switches features on and off. The entry in the add-on compartment "
         .. "(the button under the minimap) stays either way.")
+    page:Header("Moving frames")
+    page:Text("Unlock to drag the features' frames (e.g. the Trash Button), shown green while unlocked; then Lock. "
+        .. "Also /jt unlock | lock and the minimap button's right-click menu. Every session starts locked.")
+    local unlock = page:Buttons({ { "Unlock", function() ns.SetUnlocked(not ns.unlocked) end } })
+    page:OnRefresh(function() unlock:SetText(ns.unlocked and "Lock" or "Unlock") end)
     page:Header("Commands")
     page:Text("/jt opens this window. /jt <feature> <command> runs a feature's command, /jt list shows every feature. "
         .. "/jt <feature> on | off switches a feature for this character.")

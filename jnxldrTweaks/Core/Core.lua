@@ -13,6 +13,7 @@
 --   BuildPage    function(page): adds the feature's own controls to its page (UI\Widgets.lua)
 --   Status       function(): one line for the window's sidebar tooltip and /jt list
 --   Command      function(msg): /jt <key> <msg> (on|off excepted: they switch the feature)
+--   Unlock       function(on): Unlock mode switched (UI\Unlock.lua); also called after OnEnable while unlocked
 --   migrate      import from the add-on this feature replaces (Core\Migration.lua)
 local addonName, ns = ...
 
@@ -130,6 +131,7 @@ local function start(key)
     if ns.running[key] or ns.blocked[key] or not ns.IsAvailable(key) then return end
     if def.OnEnable and not safe(key, "starting", def.OnEnable) then return end
     ns.running[key] = true
+    if ns.unlocked and ns.TellUnlock then ns.TellUnlock(key) end
 end
 
 local function stop(key)

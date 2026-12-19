@@ -2,7 +2,7 @@
 -- Shift+left-click destroys it, right-click skips that item (per character), Ctrl+right-click clears the skips.
 -- "Cheapest" = stack count x vendor price, so a whole stack is weighed, not one piece.
 -- By default the button only shows while your bags are nearly full (freeAt or fewer free slots; 0 = full) and there
--- is a grey item to delete.
+-- is a grey item to delete. It moves only in Unlock mode (/jt unlock), which also shows it whatever the bags.
 --
 -- Saved: account = { point = { point, relPoint, x, y }, hidden, onlyLow, freeAt }, character = { skip = { [itemID] = true } }.
 local _, ns = ...
@@ -133,7 +133,7 @@ local function showTooltip(self)
     if skips > 0 then
         GameTooltip:AddLine(skips .. " item(s) skipped. Ctrl+right-click clears; /jt lists them", 0.8, 0.8, 0.8, true)
     end
-    GameTooltip:AddLine("Drag to move", 0.6, 0.6, 0.6)
+    GameTooltip:AddLine(ns.unlocked and "Drag to move" or "/jt unlock to move it", 0.6, 0.6, 0.6)
     GameTooltip:Show()
 end
 
@@ -154,6 +154,7 @@ local function updateShown()
     if not button then return end
     local show = active and not db().hidden
     if show and db().onlyLow then show = bagsLow() and items[1] ~= nil end
+    if active and ns.unlocked then show = true end -- to place it, whatever the bags
     button:SetShown(show)
 end
 
@@ -279,8 +280,9 @@ local function createButton()
     button.value = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     button.value:SetPoint("TOP", button, "BOTTOM", 0, -2)
 
+    button.unlockOverlay = ns.UnlockOverlay(button, "Trash Button")
     button:SetScript("OnDragStart", function(self)
-        if IsShiftKeyDown() then return end
+        if not ns.unlocked or IsShiftKeyDown() then return end
         self:StartMoving()
     end)
     button:SetScript("OnDragStop", function(self)
@@ -375,10 +377,15 @@ ns.RegisterFeature(KEY, {
     OnDisable = function()
         events:UnregisterAllEvents()
         active = false
-        if button then button:Hide() end
+        if button then button:Hide(); button.unlockOverlay:Hide() end
     end,
     Status = function()
         return statusLine()
+    end,
+    Unlock = function(on)
+        if not button then createButton() end
+        button.unlockOverlay:SetShown(on)
+        updateShown()
     end,
     Command = function(msg)
         local cmd, arg = strtrim(msg or ""):lower():match("^(%S*)%s*(.-)$")
@@ -433,7 +440,10 @@ ns.RegisterFeature(KEY, {
         local stepper = page:Stepper("Free slots left (0 = full)", freeAt, setFreeAt, 0, MAX_FREE_AT,
             "Show the button at this many free slots or fewer. Shift-click steps by 5.")
         page:OnRefresh(function() stepper:SetEnabled(db().onlyLow) end)
-        page:Buttons({ { "Reset position", reset, "Back to the centre of the screen (0,0), and not hidden." } })
+        local _, unlock = page:Buttons({ { "Reset position", reset, "Back to the centre of the screen (0,0), and not hidden." },
+            { "Unlock to move", function() ns.SetUnlocked(not ns.unlocked) end,
+                "Shows the button (whatever the bags) so you can drag it; Lock when done. Same as /jt unlock." } })
+        page:OnRefresh(function() unlock:SetText(ns.unlocked and "Lock" or "Unlock to move") end)
         page:Header("In your bags")
         page:Status(function()
             if not ns.running[KEY] then return "Off on this character." end
