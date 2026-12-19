@@ -35,6 +35,18 @@ StaticPopupDialogs.JNXLDRTWEAKS_TAKEOVER = {
     preferredIndex = 3,
 }
 
+-- Bind the keys of each old binding to the new one, in the binding set in use (account or character), and save.
+function ns.MoveBindings(map)
+    if InCombatLockdown() then return end
+    local moved = 0
+    for old, new in pairs(map) do
+        for _, k in ipairs({ GetBindingKey(old) }) do
+            if SetBinding(k, new) then moved = moved + 1 end
+        end
+    end
+    if moved > 0 then SaveBindings(GetCurrentBindingSet()) end
+end
+
 function ns.Migrate()
     local guid = UnitGUID("player")
     local root, charRoot = jnxldrTweaksDB, jnxldrTweaksCharDB
@@ -60,6 +72,8 @@ function ns.Migrate()
                     end
                     charRoot.imported[key] = true
                 end
+                -- Key bindings of the old add-on move to the feature's (m.bindings = { OLD = "NEW" }).
+                if m.bindings then ns.safe(key, "moving key bindings", ns.MoveBindings, m.bindings) end
                 local ok = pcall(A.DisableAddOn or DisableAddOn, m.addon, guid)
                 took[#took + 1] = ok and m.addon or (m.addon .. " (switch it off in the AddOns list)")
             elseif not charRoot.imported[key] then

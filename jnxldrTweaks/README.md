@@ -1,6 +1,6 @@
 # jnxldrTweaks
 
-**In development (0.3.0).** One add-on for the small `jnxldr*` add-ons in this repo, with one settings window. Each
+**In development (0.4.0).** One add-on for the small `jnxldr*` add-ons in this repo, with one settings window. Each
 add-on becomes a **feature** of jnxldrTweaks that you can switch on or off per character. Features are moved in one at a
 time; until a feature is here, keep using its separate add-on.
 
@@ -10,6 +10,7 @@ time; until a feature is here, keep using its separate add-on.
 | Cinematic names | jnxldrCinematicNames | `/cinames` or `/jt cinematic` |
 | Trash button | jnxldrTrash | `/trash` or `/jt trash` |
 | Quiet fishing | jnxldrQuietFishing | `/qfish` or `/jt fishing` |
+| Plainsrunning | jnxldrPlainsrunning | `/plains` or `/jt plainsrunning` |
 
 ## Settings window
 
@@ -32,7 +33,11 @@ Right-click the minimap button for a quick on/off list.
 | `/jt <feature> on` / `off` | switches a feature for this character |
 | `/jt <feature> <command>` | a feature's own command, e.g. `/jt bandage create` |
 
-The old add-ons' commands still work as before.
+The old add-ons' commands still work as before. `/plains on` / `off` still switch Plainsrunning itself (keep or remove
+the speed buff); `/jt plainsrunning on` / `off` switch the feature, as for every feature.
+
+Key binding: Key Bindings > AddOns > jnxldrTweaks > *Switch Plainsrunning on/off*. A key bound in jnxldrPlainsrunning
+moves there by itself when jnxldrTweaks takes over.
 
 ## Moving from the separate add-ons
 

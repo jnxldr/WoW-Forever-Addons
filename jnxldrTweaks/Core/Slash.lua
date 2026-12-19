@@ -18,10 +18,12 @@ local function help()
 end
 
 -- /jt <feature> on|off switches the feature for this character; anything else goes to the feature's own commands.
-local function run(key, msg)
+-- Through an old command (alias), on|off goes to the feature itself when def.aliasOnOff is set (e.g. /plains on|off
+-- always meant the racial, not the add-on).
+local function run(key, msg, alias)
     local def = ns.features[key]
     local word = (msg or ""):lower():match("^%s*(%S*)")
-    if (word == "on" or word == "off") and not def.ownOnOff then
+    if (word == "on" or word == "off") and not (alias and def.aliasOnOff) then
         ns.say(ns.SetEnabled(key, word == "on"), key)
     elseif word == "" and not def.Command then
         ns.OpenWindow(key)
@@ -62,7 +64,7 @@ ns.AfterLogin(function()
         if def.slash and not ns.blocked[key] then
             local id = "JNXLDRTWEAKS_" .. key:upper()
             for i, cmd in ipairs(def.slash) do _G["SLASH_" .. id .. i] = "/" .. cmd end
-            SlashCmdList[id] = function(msg) run(key, msg) end
+            SlashCmdList[id] = function(msg) run(key, msg, true) end
         end
     end
 end)

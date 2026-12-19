@@ -22,6 +22,14 @@ local function OpenMenu(owner)
                     function() ns.say(ns.SetEnabled(key, not ns.WantsOn(key)), key) end)
             end
         end
+        -- Features' own quick entries (def.Menu(root)), while they run.
+        for _, key in ipairs(ns.order) do
+            local def = ns.features[key]
+            if def.Menu and ns.running[key] then
+                root:CreateDivider()
+                ns.safe(key, "menu", def.Menu, root)
+            end
+        end
         root:CreateDivider()
         root:CreateButton("Settings...", function() ns.OpenWindow() end)
     end)
@@ -37,7 +45,9 @@ local function FillTooltip(tooltip)
         if ns.IsAvailable(key) then
             local state = ns.State(key)
             local on = state == "on"
-            tooltip:AddDoubleLine(ns.features[key].title, on and "on" or state,
+            local def = ns.features[key]
+            local detail = on and def.Status and select(2, pcall(def.Status))
+            tooltip:AddDoubleLine(def.title, type(detail) == "string" and detail or (on and "on" or state),
                 1, 1, 1, on and 0.3 or 0.6, on and 0.9 or 0.6, on and 0.3 or 0.6)
         end
     end
