@@ -1,0 +1,69 @@
+# Builds jnxldrTweaks-<version>.zip and a release.json when a version tag such as 1.6.0 is pushed (no "v"), and attaches
+# both to a GitHub release. Add-on managers that read GitHub releases (WowUp: Get Addons > Install from URL >
+# https://github.com/jnxldr/WoW-Forever-Addons) pick the zip from release.json, which marks it for WoW Forever.
+# The tag must match "## Version:" in jnxldrTweaks.toc. Release notes = the tag's message.
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]*"
+
+permissions:
+  contents: write # create the GitHub release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest # standard runner: free for public repos
+    timeout-minutes: 10
+    env:
+      ADDON: jnxldrTweaks
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} # built in, no setup
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the version
+        run: |
+          version=$(sed -n 's/^## Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$ADDON/$ADDON.toc" | tr -d '\r')
+          interface=$(sed -n 's/^## Interface:[[:space:]]*\([0-9]*\).*/\1/p' "$ADDON/$ADDON.toc" | tr -d '\r')
+          if [ "$version" != "$TAG" ]; then
+            echo "::error::tag $TAG but $ADDON.toc says ## Version: $version"; exit 1
+          fi
+          if [ -z "$interface" ]; then echo "::error::no ## Interface: line in $ADDON.toc"; exit 1; fi
+          echo "INTERFACE=$interface" >> "$GITHUB_ENV"
+
+      - name: Build the zip and release.json
+        run: |
+          mkdir -p dist
+          zip="$ADDON-$TAG.zip"
+          git archive --format=zip --prefix="$ADDON/" -o "dist/$zip" "HEAD:$ADDON"
+          cat > dist/release.json <<EOF
+          {
+            "releases": [
+              {
+                "name": "$ADDON",
+                "version": "$TAG",
+                "filename": "$zip",
+                "nolib": false,
+                "metadata": [ { "flavor": "forever", "interface": $INTERFACE } ]
+              }
+            ]
+          }
+          EOF
+          unzip -l "dist/$zip"
+          cat dist/release.json
+
+      - name: Release notes from the tag
+        run: |
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          git tag -l --format='%(contents)' "$TAG" > notes.md
+          [ -s notes.md ] || echo "$ADDON $TAG" > notes.md
+          cat notes.md
+
+      - name: Create the GitHub release
+        run: |
+          prerelease=""
+          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$TAG" "dist/$ADDON-$TAG.zip" dist/release.json \
+            --title "$ADDON $TAG" --notes-file notes.md $prerelease

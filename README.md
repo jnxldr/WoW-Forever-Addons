@@ -1,7 +1,9 @@
 # WoW-Forever-Addons
 
 **jnxldrTweaks**, an add-on for **World of Warcraft: Forever** (client 1.60.1, `## Interface: 16001`).
-It isn't on CurseForge or Wago: download it from here. My published add-on, Gratuity, has its own repo:
+It isn't on CurseForge or Wago: install it from this repo's
+[releases](https://github.com/jnxldr/WoW-Forever-Addons/releases), with WowUp (*Get Addons > Install from URL*, paste
+`https://github.com/jnxldr/WoW-Forever-Addons`; it then offers each new release as an update) or by hand. My published add-on, Gratuity, has its own repo:
 [jnxldr/WoW-Gratuity](https://github.com/jnxldr/WoW-Gratuity).
 
 ## jnxldrTweaks

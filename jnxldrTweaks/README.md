@@ -63,12 +63,21 @@ delete the old folders. A character that never logs in with the old add-on still
 
 ## Install
 
-1. **Code > Download ZIP** on the repo page (or clone the repo).
-2. Copy the `jnxldrTweaks` folder from the zip into `<WoW install>\_forever_\Interface\AddOns\`. The `.toc` must sit
-   directly inside it: `AddOns\jnxldrTweaks\jnxldrTweaks.toc`.
+**With WowUp** (updates come by themselves):
+
+1. In WowUp, pick the World of Warcraft Forever client, then **Get Addons > Install from URL**.
+2. Paste `https://github.com/jnxldr/WoW-Forever-Addons` and install. WowUp takes the zip marked for Forever from the
+   latest [release](https://github.com/jnxldr/WoW-Forever-Addons/releases) and offers each new one as an update.
+
+**By hand:**
+
+1. Download `jnxldrTweaks-<version>.zip` from the latest [release](https://github.com/jnxldr/WoW-Forever-Addons/releases).
+2. Unzip it into `<WoW install>\_forever_\Interface\AddOns\`. The `.toc` must sit directly inside the folder:
+   `AddOns\jnxldrTweaks\jnxldrTweaks.toc`.
 3. Restart the game, then check jnxldrTweaks is enabled in the AddOns list on the character screen.
 
-To update, replace the folder the same way; your settings are kept.
+To update by hand, replace the folder the same way. Either way your settings are kept: they live in the game's `WTF`
+folder, not in the add-on folder.
 
 ## License
 
