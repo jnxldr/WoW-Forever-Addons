@@ -55,3 +55,29 @@ SlashCmdList.JNXLDRTWEAKS = function(msg)
         help()
     end
 end
+
+-- /rl = reload the UI, only if no other add-on (or the game) already has /rl. Checked once every add-on at login has
+-- loaded, so add-ons that load before or after this one keep theirs (EllesmereUI, for one, brings its own /rl). Taken
+-- or not, nothing else changes; the command runs inside the Enter key press, where reloading is allowed.
+local function rlTaken()
+    if hash_SlashCmdList and hash_SlashCmdList["/RL"] then return true end
+    for key in pairs(SlashCmdList) do
+        local i = 1
+        local cmd = _G["SLASH_" .. key .. i]
+        while cmd do
+            if type(cmd) == "string" and cmd:lower() == "/rl" then return true end
+            i = i + 1
+            cmd = _G["SLASH_" .. key .. i]
+        end
+    end
+    return false
+end
+
+local rlFrame = CreateFrame("Frame")
+rlFrame:RegisterEvent("PLAYER_LOGIN")
+rlFrame:SetScript("OnEvent", function(self)
+    self:UnregisterAllEvents()
+    if rlTaken() then return end
+    SLASH_JNXLDRTWEAKS_RL1 = "/rl"
+    SlashCmdList.JNXLDRTWEAKS_RL = function() ReloadUI() end
+end)

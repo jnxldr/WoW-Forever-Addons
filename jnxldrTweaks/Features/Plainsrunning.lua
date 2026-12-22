@@ -9,7 +9,8 @@
 -- Two switches: the feature (on = this add-on looks after Plainsrunning on this character) and Plainsrunning itself
 -- (db.on: kept, or removed whenever it appears). The second is the one you flip in play: key binding, the wrench's
 -- right-click menu, /jt plainsrunning toggle | keep | remove. Its own minimap button and compartment entry are gone; the jnxldrTweaks ones have it.
--- The status box moves only in Unlock mode (/jt unlock), which also shows it whatever its mode.
+-- The status box moves only in Unlock mode (/jt unlock), which also shows it whatever its mode. In "brief" mode it
+-- also flashes at login and /reload.
 local addonName, ns = ...
 local KEY = "plainsrunning"
 
@@ -228,9 +229,9 @@ local function SetOn(on)
     tried = false
     UpdateBox(true)
     if on then
-        say("Plainsrunning |cff73ff73ON|r: kept (it builds up again as you move).")
+        say("Plainsrunning |cff73ff73ON|r")
     else
-        say("Plainsrunning |cffff5a4dOFF|r: removed whenever it appears" .. (InCombatLockdown() and " (after this fight)." or "."))
+        say("Plainsrunning |cffff5a4dOFF|r" .. (InCombatLockdown() and " (after this fight)." or ""))
         Check()
     end
     ns.Changed(KEY)
@@ -239,7 +240,7 @@ end
 local function Toggle() SetOn(not db().on) end
 
 local BOX_TEXT = {
-    brief = "shows for a moment when you switch",
+    brief = "shows for a moment at login and when you switch",
     always = "stays up while Plainsrunning is OFF",
     off = "never shows",
 }
@@ -281,6 +282,8 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2)
     else
         Check()
         if event == "UNIT_AURA" then ns.Changed(KEY) end
+        -- At login and /reload (not on zoning) the box flashes as after a switch, so you see the state you start in.
+        if event == "PLAYER_ENTERING_WORLD" and (arg1 or arg2) then UpdateBox(true) end
     end
 end)
 
@@ -374,7 +377,7 @@ ns.RegisterFeature(KEY, {
         page:Text("A box in the middle of the screen that says ON or OFF. Move it in Unlock mode (/jt unlock), which "
             .. "shows it whatever the choice below.")
         for _, mode in ipairs({ "brief", "always", "off" }) do
-            local label = (mode == "brief" and "Show it for a moment when you switch")
+            local label = (mode == "brief" and "Show it for a moment at login and when you switch")
                 or (mode == "always" and "Keep it up while Plainsrunning is OFF") or "Never show it"
             page:Check(label, function() return db().box == mode end, function() SetBox(mode) end)
         end

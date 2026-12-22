@@ -13,6 +13,7 @@ can switch on or off per character. They used to be separate `jnxldr*` add-ons.
 | Plainsrunning Switch | Tauren only: switch the racial Plainsrunning on or off; while off, its speed buff is removed as soon as it appears (outside combat). Key binding and a short status box | `/jt plainsrunning` | [jnxldrPlainsrunning](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrPlainsrunning) |
 | Mouseover Markers | Keys (F1-F6 by default, all eight markers and *remove* bindable on its page) put a target marker on the unit under the mouse, else on your target; press again to remove it. Works in combat | `/jt markers` | [jnxldrMouseoverMarkers](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrMouseoverMarkers) |
 | Graphics Profiles | Graphics, camera and screenshot CVars from a named profile per character, applied again after the game's settings reset them: denser grass, further zoom, PNG screenshots, values past the graphics menu (profiles Max, Super), the game's mid-range look (MidRange), NPC names in any mix | `/jt graphics` | [jnxldrForeverTweaks](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4/jnxldrForeverTweaks) |
+| Load Times | Times each loading screen and each `/reload`, with the number of add-ons loaded (and whether EllesmereUI was), and shows averages, so you can compare the same trips with more or fewer add-ons. Also measures add-on memory on request. Off: `/jt loadtimes off` | `/jt loadtimes` | new |
 
 Every command goes through `/jt <feature>`; the old add-ons' own commands (`/bandage`, `/nocitynames`, `/cinames`,
 `/trash`, `/qfish`, `/plains`, `/mmarkers`, `/ftweaks`) are gone since 1.1.0: put `/jt <feature>` in front of what you
@@ -41,6 +42,7 @@ Right-click the minimap button for a quick on/off list.
 | `/jt unlock` / `lock` | Unlock mode: features' frames (Trash Button, Plainsrunning status box) show green and can be dragged; a bar at the top has a Lock button. Also in the minimap button's right-click menu. Every session starts locked |
 | `/jt <feature> on` / `off` | switches a feature for this character |
 | `/jt <feature> <command>` | a feature's own command, e.g. `/jt bandage create` |
+| `/rl` | reloads the UI. Only if no other add-on has `/rl` already (EllesmereUI has its own): then that one runs and this one is never set |
 
 `on` / `off` always switch the feature itself. Plainsrunning's own switch is therefore `/jt plainsrunning keep` /
 `remove` (keep the speed buff or remove it), or `/jt plainsrunning toggle`; `/jt plainsrunning` alone opens its page.
