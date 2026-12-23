@@ -1,6 +1,6 @@
 # Builds jnxldrTweaks-<version>.zip and a release.json when a version tag such as 1.6.0 is pushed (no "v"), and attaches
 # both to a GitHub release. Add-on managers that read GitHub releases (WowUp: Get Addons > Install from URL >
-# https://github.com/jnxldr/WoW-Forever-Addons) pick the zip from release.json, which marks it for WoW Forever.
+# https://github.com/jnxldr/jnxldrTweaks) pick the zip from release.json, which marks it for WoW Forever.
 # The tag must match "## Version:" in jnxldrTweaks.toc. Release notes = the tag's message.
 name: Release
 

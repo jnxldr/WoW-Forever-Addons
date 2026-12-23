@@ -1,12 +1,12 @@
-# WoW-Forever-Addons
+# jnxldrTweaks
 
 **jnxldrTweaks**, an add-on for **World of Warcraft: Forever** (client 1.60.1, `## Interface: 16001`).
 It isn't on CurseForge or Wago: install it from this repo's
-[releases](https://github.com/jnxldr/WoW-Forever-Addons/releases), with WowUp (*Get Addons > Install from URL*, paste
-`https://github.com/jnxldr/WoW-Forever-Addons`; it then offers each new release as an update) or by hand. My published add-on, Gratuity, has its own repo:
+[releases](https://github.com/jnxldr/jnxldrTweaks/releases), with WowUp (*Get Addons > Install from URL*, paste
+`https://github.com/jnxldr/jnxldrTweaks`; it then offers each new release as an update) or by hand. My published add-on, Gratuity, has its own repo:
 [jnxldr/WoW-Gratuity](https://github.com/jnxldr/WoW-Gratuity).
 
-## jnxldrTweaks
+## What it does
 
 [jnxldrTweaks](jnxldrTweaks/) is one add-on with one settings window (`/jt`) for a set of small tweaks, each switchable
 per character; `/jt <feature> on` / `off` switches one:
@@ -28,10 +28,10 @@ These features used to be eight separate add-ons (jnxldrBandage, jnxldrNoCityNam
 jnxldrQuietFishing, jnxldrPlainsrunning, jnxldrMouseoverMarkers, jnxldrForeverTweaks). If you use any of them, install
 jnxldrTweaks next to them and log in on each character once: it takes their settings over and switches them off (see
 [Moving from the separate add-ons](jnxldrTweaks/README.md#moving-from-the-separate-add-ons)). Their last versions are in
-the history: [commit 68d3bb4](https://github.com/jnxldr/WoW-Forever-Addons/tree/68d3bb4).
+the history: [commit 68d3bb4](https://github.com/jnxldr/jnxldrTweaks/tree/68d3bb4).
 
 Earlier versions of this repo also held patches (diffs) for a few third-party add-ons; they are in the history
-too, up to [commit 7b0ba69](https://github.com/jnxldr/WoW-Forever-Addons/tree/7b0ba69).
+too, up to [commit 7b0ba69](https://github.com/jnxldr/jnxldrTweaks/tree/7b0ba69).
 
 ## Transparency
 
