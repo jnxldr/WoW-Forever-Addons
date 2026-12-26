@@ -9,6 +9,8 @@
 -- Two switches: the feature (on = this add-on looks after Plainsrunning on this character) and Plainsrunning itself
 -- (db.on: kept, or removed whenever it appears). The second is the one you flip in play: key binding, the wrench's
 -- right-click menu, /jt plainsrunning toggle | keep | remove. Its own minimap button and compartment entry are gone; the jnxldrTweaks ones have it.
+-- While Plainsrunning is off its buff is also left out of EllesmereUI's player buff bar, so the bar doesn't grow and
+-- shrink with each removal (the server grants the buff; an add-on can't prevent it).
 -- The status box moves only in Unlock mode (/jt unlock), which also shows it whatever its mode. In "brief" mode it
 -- also flashes at login and /reload.
 local addonName, ns = ...
@@ -66,6 +68,75 @@ local function SpeedBonus()
     return math.max(stacks or 1, 1) * PCT_PER_STACK
 end
 
+-- EllesmereUI's buff bar -------------------------------------------------------------------------------------
+-- The buff goes on the Buffs bar's own blacklist while Plainsrunning is off. These are EllesmereUI internals
+-- (10.2.3), so everything is checked first; without them the bar just shows the buff. An entry the player made in
+-- EllesmereUI's options is left alone. Ours is taken out before EllesmereUI saves at logout (it copies its settings in
+-- its own PLAYER_LOGOUT handler, before ours would run), so it never lands in the saved profile.
+
+local hiddenIn              -- the bar settings our blacklist entry is in now
+local logoutHooked = false
+
+local function EUIFrames()
+    local modules = type(EllesmereUI) == "table" and EllesmereUI._ModuleNS
+    return type(modules) == "table" and modules.EllesmereUIUnitFrames or nil
+end
+
+local function BuffBarSettings()
+    local eui = EUIFrames()
+    local profile = eui and eui.PAB_ApplyLiveConfig and eui.db and eui.db.profile
+    local bars = profile and profile.playerAuraBars
+    if type(bars) ~= "table" or not bars.enabled then return end
+    bars.defaultBuffs = bars.defaultBuffs or {}
+    return bars.defaultBuffs
+end
+
+-- Redraw the bar with the changed blacklist; in combat, once the fight is over.
+local refresher = CreateFrame("Frame")
+local function RefreshBuffBar()
+    if InCombatLockdown() then
+        refresher:RegisterEvent("PLAYER_REGEN_ENABLED")
+        return
+    end
+    refresher:UnregisterEvent("PLAYER_REGEN_ENABLED")
+    local eui = EUIFrames()
+    if eui and eui.PAB_ApplyLiveConfig then pcall(eui.PAB_ApplyLiveConfig, true) end
+end
+refresher:SetScript("OnEvent", RefreshBuffBar)
+
+local function UnhideBuff()
+    local list = hiddenIn and hiddenIn.blacklist
+    if list then
+        list[BUFF] = nil
+        if not next(list) then hiddenIn.blacklist = nil end
+    end
+    hiddenIn = nil
+end
+
+local function HookLogout()
+    local lite = type(EllesmereUI) == "table" and EllesmereUI.Lite
+    if not logoutHooked and lite and lite.RegisterPreLogout then
+        lite.RegisterPreLogout(UnhideBuff)
+        logoutHooked = true
+    end
+    return logoutHooked
+end
+
+local function SyncBuffBar(running)
+    local bar = running and not db().on and not blocked and HookLogout() and BuffBarSettings() or nil
+    if bar == hiddenIn and not (bar and not (bar.blacklist and bar.blacklist[BUFF])) then return end
+    local changed = hiddenIn ~= nil
+    UnhideBuff()                                      -- also after an EllesmereUI profile switch
+    if bar and not (bar.blacklist and bar.blacklist[BUFF]) then
+        bar.blacklist = bar.blacklist or {}
+        bar.blacklist[BUFF] = true
+        hiddenIn, changed = bar, true
+    end
+    if changed then RefreshBuffBar() end
+end
+
+-- Removing the buff -----------------------------------------------------------------------------------------
+
 local Check
 
 local function ScheduleRetry(delay)
@@ -114,6 +185,7 @@ local function OnBlocked(func)
         ScheduleRetry(RETRY)
     else
         blocked = true
+        SyncBuffBar(true)   -- the buff stays, so show it
         say("the game blocked " .. tostring(func) .. " too, so add-ons can't remove Plainsrunning here. Stopped until /reload.")
     end
 end
@@ -227,6 +299,7 @@ local function SetOn(on)
     end
     db().on = on
     tried = false
+    SyncBuffBar(true)
     UpdateBox(true)
     if on then
         say("Plainsrunning |cff73ff73ON|r")
@@ -280,10 +353,14 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
         if arg1 == addonName then OnBlocked(arg2) end
     else
+        SyncBuffBar(true)
         Check()
         if event == "UNIT_AURA" then ns.Changed(KEY) end
         -- At login and /reload (not on zoning) the box flashes as after a switch, so you see the state you start in.
-        if event == "PLAYER_ENTERING_WORLD" and (arg1 or arg2) then UpdateBox(true) end
+        if event == "PLAYER_ENTERING_WORLD" and (arg1 or arg2) then
+            UpdateBox(true)
+            if hiddenIn then RefreshBuffBar() end   -- the bar may have been built before the entry was in
+        end
     end
 end)
 
@@ -313,11 +390,13 @@ ns.RegisterFeature(KEY, {
         f:RegisterEvent("PLAYER_ENTERING_WORLD")
         f:RegisterEvent("ADDON_ACTION_BLOCKED")
         f:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+        SyncBuffBar(true)
         UpdateBox(false)
         Check()
     end,
     OnDisable = function()
         f:UnregisterAllEvents()
+        SyncBuffBar(false)
         if box then
             box.unlockOverlay:Hide()
             box:Hide()
@@ -367,7 +446,8 @@ ns.RegisterFeature(KEY, {
     BuildPage = function(page)
         page:Header("Plainsrunning")
         page:Check("Plainsrunning ON (keep the speed buff)", function() return db().on end, SetOn,
-            "Off: the speed buff is removed as soon as it appears, outside combat. Also on a key binding (Key "
+            "Off: the speed buff is removed as soon as it appears, outside combat, and EllesmereUI's buff bar "
+            .. "doesn't show it. Also on a key binding (Key "
             .. "Bindings > AddOns > jnxldrTweaks) and in the minimap button's right-click menu.")
         page:Status(function()
             if not ns.running[KEY] then return "The feature is off or not available on this character." end
